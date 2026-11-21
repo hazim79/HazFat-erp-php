@@ -9,104 +9,124 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#808080}
-a{color:#0000FF}a:hover{color:#000080}
+body{margin:0;background:#F0F0F0}
+a{color:#2B2B9E}a:hover{color:#1A1A6E}
 </style>
 </helmet>
-<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #808080; color: #000000; font-family: 'Noto Naskh Arabic', 'Traditional Arabic', Tahoma, serif; font-size: 15px; padding: 12px; box-sizing: border-box;">
-  <div style="flex: 1 1 auto; display: flex; flex-direction: column; background: #E4E4E4; border: 2px outset #FFFFFF;">
-    <div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 8px; background: linear-gradient(to left, #0A246A, #A6CAF0); color: #FFFFFF; font-family: Tahoma, sans-serif; font-size: 13px; font-weight: 700;">
-      <h1 style="margin: 0; font-size: 13px;">ادخال وتعديل بطاقة مادة</h1>
-      <span aria-hidden="true" style="width: 18px; height: 16px; background: #D4D0C8; border: 1px solid #404040; border-top-color: #FFFFFF; border-right-color: #FFFFFF;"></span>
-    </div>
-    <section aria-label="المعلومات الأساسية" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px; padding: 10px 12px; border-bottom: 2px groove #FFFFFF;">
-      <sc-for list="{{basic}}" as="f" hint-placeholder-count="8">
-        <label style="display: flex; align-items: center; gap: 6px; color: #B00000; font-weight: 600; font-size: 14px; white-space: nowrap;">{{f.label}}
-          <input value="{{f.value}}" style="flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 4px; border: 2px inset #FFFFFF; background: {{f.bg}}; color: #000080; font: inherit; font-weight: 600; font-size: 14px;">
-        </label>
-      </sc-for>
-    </section>
-    <div role="tablist" aria-label="أقسام البطاقة" style="display: flex; flex-wrap: wrap; gap: 0; padding: 8px 12px 0;">
-      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
-        <button type="button" role="tab" aria-selected="{{t.sel}}" style="height: 30px; padding: 0 14px; background: {{t.bg}}; border: 1px solid #808080; border-bottom-color: {{t.bb}}; margin-bottom: -1px; color: #000080; font: inherit; font-size: 14px; font-weight: 600;">{{t.label}}</button>
-      </sc-for>
-    </div>
-    <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 12px; padding: 10px; background: #E4E4E4; border: 1px solid #808080; align-items: flex-start;">
-      <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
-        <sc-for list="{{units}}" as="u" hint-placeholder-count="2">
-          <fieldset style="margin: 0; padding: 8px 10px; border: 2px groove #FFFFFF;">
-            <legend style="padding: 0 6px; color: #0000FF; font-weight: 700;">{{u.title}}</legend>
-            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px;">
-              <sc-for list="{{u.fields}}" as="f" hint-placeholder-count="8">
-                <label style="display: flex; align-items: center; gap: 6px; color: #B00000; font-weight: 600; font-size: 14px; white-space: nowrap;">{{f.label}}
-                  <input value="{{f.value}}" style="flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 4px; border: 2px inset #FFFFFF; background: #F8F8F8; color: #000080; font: inherit; font-weight: 600; font-size: 14px; text-align: left;">
+<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #F0F0F0; color: #1A1A1A; font-family: Tahoma, 'Noto Sans Arabic', sans-serif; font-size: 14px;">
+  <nav aria-label="القائمة الرئيسية" style="display: flex; flex-wrap: wrap; padding: 3px 6px; background: #FFFFFF; border-bottom: 1px solid #E5E5E5;">
+    <sc-for list="{{menus}}" as="m" hint-placeholder-count="12">
+      <a href="#" style="padding: 3px 9px; color: #1A1A1A; text-decoration: none; font-size: 13px;">{{m.label}}</a>
+    </sc-for>
+  </nav>
+  <div style="flex: 1 1 auto; display: flex; padding: 8px;">
+    <section aria-label="بطاقة مادة" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #C9CDD3; box-shadow: 0 2px 10px rgba(0,0,0,0.18);">
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 10px; background: #6F7788; color: #FFFFFF;">
+        <span aria-hidden="true" style="width: 30px;"></span>
+        <h1 style="margin: 0; font-size: 14px; font-weight: 600;">فتح وتعديل بطاقة مادة</h1>
+        <span aria-hidden="true" style="display: flex; gap: 14px; font-size: 13px; direction: ltr;"><span>_</span><span>X</span></span>
+      </div>
+      <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: #F7F7F7;">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 40px; padding: 8px 14px; background: #FFFFFF; border: 1px solid #E1E3E7; border-radius: 8px;">
+          <sc-for list="{{g1}}" as="f" hint-placeholder-count="2">
+            <label style="display: flex; align-items: center; gap: 12px; color: #1F5FAF; font-size: 13px; white-space: nowrap;"><span style="min-width: 96px;">{{f.label}}</span>
+              <input value="{{f.value}}" style="flex: 1 1 auto; min-width: 0; height: 24px; border: 0; border-bottom: 1px solid #8A8F98; background: {{f.bg}}; color: #1A1A1A; font: inherit; font-size: 13px; text-align: center;">
+            </label>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 32px; padding: 8px 14px; background: #FFFFFF; border: 1px solid #E1E3E7; border-radius: 8px;">
+          <sc-for list="{{g2}}" as="f" hint-placeholder-count="9">
+            <label style="display: flex; align-items: center; gap: 12px; color: #1F5FAF; font-size: 13px; white-space: nowrap;"><span style="min-width: 90px;">{{f.label}}</span>
+              <input value="{{f.value}}" style="flex: 1 1 auto; min-width: 0; height: 24px; border: 0; border-bottom: 1px solid #8A8F98; background: transparent; color: #1A1A1A; font: inherit; font-size: 13px; text-align: center;">
+            </label>
+          </sc-for>
+        </div>
+        <div style="flex: 1 1 auto; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E3E7; border-radius: 8px;">
+          <div role="tablist" aria-label="أقسام البطاقة" style="display: flex; flex-wrap: wrap; gap: 0; padding: 0 10px; border-bottom: 1px solid #D0D4DA;">
+            <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
+              <button type="button" role="tab" aria-selected="{{t.sel}}" style="height: 30px; padding: 0 12px; border: 1px solid {{t.bd}}; border-bottom: 0; background: {{t.bg}}; color: #1A1A1A; font: inherit; font-size: 13px; font-weight: {{t.fw}};">{{t.label}}</button>
+            </sc-for>
+          </div>
+          <div style="padding: 10px 14px; overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums;">
+              <thead>
+                <tr style="color: #1F5FAF; text-align: center;">
+                  <th style="padding: 5px; font-weight: 600; text-align: right;">الوحدة</th>
+                  <th style="padding: 5px; font-weight: 600;">عامل التحويل</th>
+                  <th style="padding: 5px; font-weight: 600;">الباركود</th>
+                  <th style="padding: 5px; font-weight: 600;">سعر الجملة</th>
+                  <th style="padding: 5px; font-weight: 600;">سعر ن الجملة</th>
+                  <th style="padding: 5px; font-weight: 600;">سعر المفرق</th>
+                  <th style="padding: 5px; font-weight: 600;">سعر المستهلك</th>
+                  <th style="padding: 5px; font-weight: 600;">السعر الخاص</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{units}}" as="u" hint-placeholder-count="3">
+                  <tr style="text-align: center;">
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF; text-align: right;">{{u.name}}</td>
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF;">{{u.factor}}</td>
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF; direction: ltr;">{{u.barcode}}</td>
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF;">{{u.p1}}</td>
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF;">{{u.p2}}</td>
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF;">{{u.p3}}</td>
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF;">{{u.p4}}</td>
+                    <td style="padding: 5px; border-bottom: 1px solid #C4C8CF;">{{u.p5}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 32px; margin-top: 14px;">
+              <sc-for list="{{g3}}" as="f" hint-placeholder-count="6">
+                <label style="display: flex; align-items: center; gap: 12px; color: #1F5FAF; font-size: 13px; white-space: nowrap;"><span style="min-width: 90px;">{{f.label}}</span>
+                  <input value="{{f.value}}" style="flex: 1 1 auto; min-width: 0; height: 24px; border: 0; border-bottom: 1px solid #8A8F98; background: transparent; color: #1A1A1A; font: inherit; font-size: 13px; text-align: center;">
                 </label>
               </sc-for>
             </div>
-          </fieldset>
-        </sc-for>
-        <fieldset style="margin: 0; padding: 8px 10px; border: 2px groove #FFFFFF;">
-          <legend style="padding: 0 6px; color: #0000FF; font-weight: 700;">اسعار المبيع</legend>
-          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px;">
-            <sc-for list="{{rules}}" as="r" hint-placeholder-count="6">
-              <label style="display: flex; align-items: center; gap: 6px; color: #B00000; font-weight: 600; font-size: 14px; white-space: nowrap;">{{r.label}}
-                <select style="flex: 1 1 auto; min-width: 0; height: 26px; border: 2px inset #FFFFFF; background: #F8F8F8; color: #000080; font: inherit; font-size: 13px;"><option>{{r.value}}</option></select>
-              </label>
-            </sc-for>
           </div>
-        </fieldset>
-      </div>
-      <aside style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 2px groove #FFFFFF;">
-        <sc-for list="{{side}}" as="s" hint-placeholder-count="9">
-          <div style="display: flex; justify-content: space-between; font-size: 14px; font-variant-numeric: tabular-nums;"><span style="color: #0000FF; font-weight: 600;">{{s.label}}</span><strong style="color: #000080;">{{s.value}}</strong></div>
-        </sc-for>
-        <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
-          <button type="button" style="height: 30px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 1px 1px 0 #B5B5B5; color: #0000FF; font: inherit; font-size: 14px; font-weight: 600;">كشف حركة المادة</button>
-          <button type="button" style="height: 30px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 1px 1px 0 #B5B5B5; color: #0000FF; font: inherit; font-size: 14px; font-weight: 600;">المواد المشابهة</button>
-          <button type="button" style="height: 30px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 1px 1px 0 #B5B5B5; color: #0000FF; font: inherit; font-size: 14px; font-weight: 600;">جرد صنف</button>
         </div>
-      </aside>
-    </div>
-    <footer style="display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; margin-top: 8px; border-top: 2px groove #FFFFFF;">
-      <sc-for list="{{keys}}" as="k" hint-placeholder-count="5">
-        <button type="button" style="min-width: 104px; height: 34px; padding: 0 10px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 2px 2px 0 #B5B5B5; color: #0000FF; font: inherit; font-weight: 700;">{{k.label}}</button>
-      </sc-for>
-      <span style="margin-inline-start: auto; align-self: center; font-family: Tahoma, sans-serif; font-size: 12px; color: #000080;">HazFat ERP 2026</span>
-    </footer>
+      </div>
+      <footer style="display: flex; flex-wrap: wrap; background: #374147;">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="7">
+          <button type="button" style="flex: 1 1 110px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-left: 1px solid #4A555C; background: transparent; color: #FFFFFF; font: inherit; font-size: 13px;">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{k.color}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{k.path}}"></path></svg>{{k.label}}
+          </button>
+        </sc-for>
+      </footer>
+    </section>
   </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":820}}'>
 class Component extends DCLogic {
   renderVals() {
-    var basic = [['رقم المادة','1024'],['رمز المادة','TV-SM-55'],['اسم المادة','تلفزيون سامسونج 55'],['الاسم الأجنبي','Samsung TV 55'],['الصنف','الأجهزة ← شاشات'],['نوع المادة','مخزني'],['الاسم العلمي',''],['الضريبة المضافة%','0']];
-    var tabs = ['الوحدات والأسعار','المخزون','المواد الاضافية','الشروحات','الحسابات','صورة المادة','المعادلة الحسابية'];
-    function unit(title, f) { return { title: title, fields: f.map(function (x) { return { label: x[0], value: x[1] }; }) }; }
+    function f(a) { return a.map(function (x) { return { label: x[0], value: x[1], bg: 'transparent' }; }); }
+    var g1 = f([['الرقم','1024'],['الاسم','تلفزيون سامسونج 55']]); g1[1].bg = '#CCE8FF';
+    var tabs = ['الوحدات والأسعار','التسعير','المخزون','المواد الاضافية','الشروحات','الحسابات','صورة المادة'];
+    var P = {
+      save: 'M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7', prev: 'M19 12H5M11 6l-6 6 6 6', next: 'M5 12h14M13 6l6 6-6 6',
+      del: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+      print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', exit: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10'
+    };
     return {
-      basic: basic.map(function (b, i) { return { label: b[0], value: b[1], bg: i === 2 ? '#FFFF80' : '#F8F8F8' }; }),
-      tabs: tabs.map(function (t, i) { return { label: t, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? '#E4E4E4' : '#D4D0C8', bb: i === 0 ? '#E4E4E4' : '#808080' }; }),
+      menus: ['فتح بطاقات','ادخال الحركات المحاسبية','تقارير محاسبية','ادخال حركة المواد','تقارير مستودعية','الملحقات','التصنيع','نقاط البيع','المطاعم','خدمات','اعدادات البرنامج','خروج'].map(function (l) { return { label: l }; }),
+      g1: g1,
+      g2: f([['الصنف','الأجهزة / شاشات'],['نوع المادة','مخزني'],['رمز المادة','TV-SM-55'],['الاسم الأجنبي','Samsung TV 55'],['الاسم العلمي',''],['الضريبة المضافة %','0'],['وسطي الشراء',"1'050'000"],['آخر شراء',"1'060'000"],['السعر النظامي',"1'200'000"]]),
+      tabs: tabs.map(function (t, i) { return { label: t, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? '#FFFFFF' : '#F0F0F0', bd: i === 0 ? '#D0D4DA' : 'transparent', fw: i === 0 ? '700' : '400' }; }),
       units: [
-        unit('الوحدة الأساسية واسعارها', [['اسم الوحدة','قطعة'],['الباركود','8806094215537'],['السعر المعتمد','1,200,000'],['سعر الجملة','1,150,000'],['سعر ن الجملة','1,180,000'],['سعر المفرق','1,250,000'],['سعر مستهلك','1,275,000'],['سعر خـاص','1,120,000']]),
-        unit('الوحدة الثانية واسعارها', [['اسم الوحدة','كارتون'],['عامل التحويل','2'],['الباركود','8806094215544'],['سعر الجملة','2,280,000'],['سعر ن الجملة','2,340,000'],['سعر المفرق','2,480,000'],['سعر مستهلك','2,530,000'],['سعر خـاص','2,220,000']])
+        { name: 'قطعة', factor: '1', barcode: '8806094215537', p1: "1'150'000", p2: "1'180'000", p3: "1'250'000", p4: "1'275'000", p5: "1'120'000" },
+        { name: 'كارتون', factor: '2', barcode: '8806094215544', p1: "2'280'000", p2: "2'340'000", p3: "2'480'000", p4: "2'530'000", p5: "2'220'000" },
+        { name: '', factor: '', barcode: '', p1: '', p2: '', p3: '', p4: '', p5: '' }
       ],
-      rules: [
-        { label: 'سعر الجملة', value: 'نسبة من وسطي التكلفة 9.5%' },
-        { label: 'سعر ن الجملة', value: 'نسبة من وسطي التكلفة 12.5%' },
-        { label: 'سعر المفرق', value: 'نسبة للسعر النظامي 4%' },
-        { label: 'سعر مستهلك', value: 'سعر ثابت' },
-        { label: 'سعر خـاص', value: 'نسبة لآخر تكلفة 5.5%' },
-        { label: 'تقريب السعر لأقرب', value: '250' }
-      ],
-      side: [
-        { label: 'وسطي الشراء', value: '1,050,000' }, { label: 'آخـر شراء', value: '1,060,000' },
-        { label: 'أعلى شراء', value: '1,090,000' }, { label: 'السعر النظامي', value: '1,200,000' },
-        { label: 'سعر الجرد', value: '1,050,000' }, { label: 'المستودع الرئيسي', value: '18' },
-        { label: 'معرض الكرادة', value: '4' }, { label: 'الحد الأدنى', value: '5' },
-        { label: 'رصيد المطابقة', value: '22 — 01/11/2026' }
-      ],
-      keys: [{ label: 'F5  متابعة' }, { label: 'PgUp السابق' }, { label: 'PgDn  التالي' }, { label: 'F8  حذف' }, { label: 'Esc   خروج' }]
+      g3: f([['سعر الجرد',"1'050'000"],['تقريب السعر لأقرب','250'],['الحد الأدنى','5'],['الحد الأعلى','60'],['رصيد المطابقة','22'],['تاريخ المطابقة','2026/11/01']]),
+      keys: [
+        { label: 'F5 حفظ', color: '#4CAF50', path: P.save }, { label: 'السابق PgUp', color: '#4FC3F7', path: P.prev },
+        { label: 'التالي PgDn', color: '#4FC3F7', path: P.next }, { label: 'حذف F8', color: '#EF5350', path: P.del },
+        { label: 'كشف حركة المادة', color: '#FFCA28', path: P.list }, { label: 'طباعة F3', color: '#E0E0E0', path: P.print },
+        { label: 'خروج Esc', color: '#BA68C8', path: P.exit }
+      ]
     };
   }
 }

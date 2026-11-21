@@ -9,75 +9,77 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#808080}
-a{color:#0000FF}a:hover{color:#000080}
+body{margin:0;background:#F0F0F0}
+a{color:#2B2B9E}a:hover{color:#1A1A6E}
 </style>
 </helmet>
-<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #808080; color: #000000; font-family: 'Noto Naskh Arabic', 'Simplified Arabic', Tahoma, serif; font-size: 15px; padding: 12px; box-sizing: border-box;">
-  <div style="flex: 1 1 auto; display: flex; flex-direction: column; background: #E4E4E4; border: 2px outset #FFFFFF;">
-    <div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 8px; background: linear-gradient(to left, #0A246A, #A6CAF0); color: #FFFFFF; font-family: Tahoma, sans-serif; font-size: 13px; font-weight: 700;">
-      <h1 style="margin: 0; font-size: 13px;">المطعم — خريطة الطاولات</h1>
-      <span aria-hidden="true" style="width: 18px; height: 16px; background: #D4D0C8; border: 1px solid #404040; border-top-color: #FFFFFF; border-right-color: #FFFFFF;"></span>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 2px groove #FFFFFF;">
-      <div role="tablist" aria-label="الصالات" style="display: flex; flex-wrap: wrap; gap: 4px;">
-        <sc-for list="{{halls}}" as="h" hint-placeholder-count="5">
-          <button type="button" role="tab" aria-selected="{{h.sel}}" style="min-height: 44px; padding: 0 16px; background: {{h.bg}}; border: 1px solid #8080C0; box-shadow: 1px 1px 0 #B5B5B5; color: {{h.fg}}; font: inherit; font-weight: 700;">{{h.name}}</button>
-        </sc-for>
+<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #F0F0F0; color: #1A1A1A; font-family: Tahoma, 'Noto Sans Arabic', sans-serif; font-size: 14px;">
+  <div style="flex: 1 1 auto; display: flex; padding: 8px;">
+    <section aria-label="خريطة الطاولات" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #C9CDD3; box-shadow: 0 2px 10px rgba(0,0,0,0.18);">
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 10px; background: #6F7788; color: #FFFFFF;">
+        <span style="font-size: 12px;">مشغولة 7 من 16 · المطبخ 11 قيد التحضير · توصيل 3</span>
+        <h1 style="margin: 0; font-size: 14px; font-weight: 600;">المطعم - خريطة الطاولات</h1>
+        <span aria-hidden="true" style="display: flex; gap: 14px; font-size: 13px; direction: ltr;"><span>_</span><span>X</span></span>
       </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px;">
-        <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 16px; height: 16px; background: #FFFFFF; border: 1px solid #808080;"></span>فارغة</span>
-        <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 16px; height: 16px; background: #435FBC; border: 1px solid #000080;"></span>مشغولة</span>
-        <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 16px; height: 16px; background: #FFFF80; border: 1px solid #808080;"></span>طُلب الحساب</span>
+      <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: #F7F7F7;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #FFFFFF; border: 1px solid #E1E3E7; border-radius: 8px;">
+          <div role="tablist" aria-label="الصالات" style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <sc-for list="{{halls}}" as="h" hint-placeholder-count="5">
+              <button type="button" role="tab" aria-selected="{{h.sel}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #D4D4D4; border-radius: 4px; background: {{h.bg}}; color: {{h.fg}}; font: inherit;">{{h.name}}</button>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px;">
+            <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #FFFFFF; border: 1px solid #8A8F98;"></span>فارغة</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #4BA5D2;"></span>مشغولة</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #E6F194; border: 1px solid #B8C45E;"></span>طُلب الحساب</span>
+          </div>
+        </div>
+        <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start;">
+          <div style="flex: 999 1 620px; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 10px; background: #FFFFFF; border: 1px solid #E1E3E7; border-radius: 8px;">
+            <sc-for list="{{tables}}" as="t" hint-placeholder-count="16">
+              <button type="button" style="min-height: 98px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 8px; border: 1px solid {{t.bd}}; border-radius: 6px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; text-align: center;">
+                <span style="font-size: 18px; font-weight: 700;">طاولة {{t.no}}</span>
+                <span style="font-size: 12px;">{{t.line1}}</span>
+                <span style="font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;">{{t.line2}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <aside aria-label="طلب الطاولة 4" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #FFFFFF; border: 1px solid #E1E3E7; border-radius: 8px;">
+            <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #1F5FAF;">الطاولة 4 - 4 أشخاص - النادل علي</h2>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums;">
+              <thead>
+                <tr style="color: #1F5FAF; text-align: center;">
+                  <th style="padding: 4px; font-weight: 600; text-align: right;">الوجبة</th>
+                  <th style="padding: 4px; font-weight: 600;">القيمة</th>
+                  <th style="padding: 4px; font-weight: 600;">المطبخ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{order}}" as="o" hint-placeholder-count="5">
+                  <tr style="text-align: center;">
+                    <td style="padding: 5px 4px; border-bottom: 1px solid #C4C8CF; text-align: right;">{{o.qty}} × {{o.item}}<br><span style="font-size: 12px; color: #555B66;">{{o.note}}</span></td>
+                    <td style="padding: 5px 4px; border-bottom: 1px solid #C4C8CF;">{{o.value}}</td>
+                    <td style="padding: 5px 4px; border-bottom: 1px solid #C4C8CF; color: {{o.stColor}};">{{o.status}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="color: #1F5FAF;">المجموع</span><span>72'000</span></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="color: #1F5FAF;">خدمة 10%</span><span>7'200</span></div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding-top: 6px; border-top: 1px solid #C4C8CF;"><span style="color: #1F5FAF; font-size: 15px; font-weight: 600;">الصافي للدفع</span><strong style="font-size: 28px; font-variant-numeric: tabular-nums;">79'200</strong></div>
+          </aside>
+        </div>
       </div>
-    </div>
-    <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 12px; align-items: flex-start;">
-      <section aria-label="الطاولات" style="flex: 999 1 640px; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 10px; background: #FFFFFF; border: 2px inset #FFFFFF;">
-        <sc-for list="{{tables}}" as="t" hint-placeholder-count="16">
-          <button type="button" style="min-height: 104px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 8px; background: {{t.bg}}; border: 2px outset {{t.edge}}; color: {{t.fg}}; font: inherit; text-align: center;">
-            <span style="font-size: 22px; font-weight: 700;">طاولة {{t.no}}</span>
-            <span style="font-size: 13px;">{{t.line1}}</span>
-            <span style="font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;">{{t.line2}}</span>
+      <footer style="display: flex; flex-wrap: wrap; background: #374147;">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="6">
+          <button type="button" style="flex: 1 1 140px; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-left: 1px solid #4A555C; background: transparent; color: #FFFFFF; font: inherit; font-size: 14px;">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{k.color}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{k.path}}"></path></svg>{{k.label}}
           </button>
         </sc-for>
-      </section>
-      <aside aria-label="طلب الطاولة 4" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 2px groove #FFFFFF;">
-        <h2 style="margin: 0; font-size: 15px; font-weight: 700; color: #000080;">الطاولة 4 — 4 أشخاص — النادل علي</h2>
-        <div style="background: #FFFFFF; border: 2px inset #FFFFFF;">
-          <table style="width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums;">
-            <thead>
-              <tr style="background: #D4D0C8; text-align: right;">
-                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080;">الوجبة</th>
-                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080;">القيمة</th>
-                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080;">المطبخ</th>
-              </tr>
-            </thead>
-            <tbody>
-              <sc-for list="{{order}}" as="o" hint-placeholder-count="5">
-                <tr>
-                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;"><span style="color: #000080; font-weight: 600;">{{o.qty}} × {{o.item}}</span><br><span style="font-size: 12px; color: #B00000;">{{o.note}}</span></td>
-                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700;">{{o.value}}</td>
-                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0; color: {{o.stColor}}; font-weight: 600;">{{o.status}}</td>
-                </tr>
-              </sc-for>
-            </tbody>
-          </table>
-        </div>
-        <div style="display: flex; justify-content: space-between; font-size: 14px;"><span style="color: #B00000; font-weight: 600;">المجموع</span><strong style="color: #000080;">72,000</strong></div>
-        <div style="display: flex; justify-content: space-between; font-size: 14px;"><span style="color: #B00000; font-weight: 600;">خدمة 10%</span><strong style="color: #000080;">7,200</strong></div>
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; background: #000000; border: 2px inset #FFFFFF;">
-          <span style="color: #68FF68; font-family: Tahoma, sans-serif; font-weight: 700;">الحساب</span>
-          <strong style="color: #68FF68; font-family: 'Courier New', monospace; font-size: 30px; direction: ltr;">79,200</strong>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;">
-          <sc-for list="{{acts}}" as="a" hint-placeholder-count="4">
-            <button type="button" style="min-height: 46px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 2px 2px 0 #B5B5B5; color: #0000FF; font: inherit; font-weight: 700;">{{a.label}}</button>
-          </sc-for>
-        </div>
-      </aside>
-    </div>
+      </footer>
+    </section>
   </div>
 </div>
 </x-dc>
@@ -85,28 +87,36 @@ a{color:#0000FF}a:hover{color:#000080}
 class Component extends DCLogic {
   renderVals() {
     var looks = {
-      free: { bg: '#FFFFFF', fg: '#000080', edge: '#FFFFFF' },
-      busy: { bg: '#435FBC', fg: '#FFFFFF', edge: '#8080C0' },
-      bill: { bg: '#FFFF80', fg: '#000000', edge: '#FFFFE1' }
+      free: { bg: '#FFFFFF', fg: '#2B2B9E', bd: '#8A8F98' },
+      busy: { bg: '#4BA5D2', fg: '#0B1B2E', bd: '#3A8DB8' },
+      bill: { bg: '#E6F194', fg: '#1A1A1A', bd: '#B8C45E' }
     };
     var raw = [
-      ['1','free','4 مقاعد',''], ['2','busy','2 أشخاص · 35 د','27,500'], ['3','free','4 مقاعد',''], ['4','busy','4 أشخاص · 22 د','79,200'],
-      ['5','bill','6 أشخاص · 58 د','142,000'], ['6','free','6 مقاعد',''], ['7','busy','3 أشخاص · 12 د','18,000'], ['8','free','2 مقاعد',''],
-      ['9','free','4 مقاعد',''], ['10','busy','5 أشخاص · 40 د','96,500'], ['11','free','4 مقاعد',''], ['12','bill','2 أشخاص · 47 د','31,000'],
-      ['13','busy','8 أشخاص · 15 د','64,000'], ['14','free','8 مقاعد',''], ['15','free','2 مقاعد',''], ['16','free','4 مقاعد','']
+      ['1','free','4 مقاعد',''], ['2','busy','2 أشخاص · 35 د',"27'500"], ['3','free','4 مقاعد',''], ['4','busy','4 أشخاص · 22 د',"79'200"],
+      ['5','bill','6 أشخاص · 58 د',"142'000"], ['6','free','6 مقاعد',''], ['7','busy','3 أشخاص · 12 د',"18'000"], ['8','free','2 مقاعد',''],
+      ['9','free','4 مقاعد',''], ['10','busy','5 أشخاص · 40 د',"96'500"], ['11','free','4 مقاعد',''], ['12','bill','2 أشخاص · 47 د',"31'000"],
+      ['13','busy','8 أشخاص · 15 د',"64'000"], ['14','free','8 مقاعد',''], ['15','free','2 مقاعد',''], ['16','free','4 مقاعد','']
     ];
     var halls = ['الصالة الرئيسية', 'العائلات', 'الحديقة', 'سفري', 'توصيل'];
+    var P = {
+      send: 'M4 12l16-8-6 16-3-7z', print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', move: 'M4 8h13l-3-3M20 16H7l3 3',
+      split: 'M12 3v18M5 8h14M5 16h14', cash: 'M3 7h18v10H3zM12 12h.01M7 12h.01M17 12h.01', exit: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10'
+    };
     return {
-      halls: halls.map(function (n, i) { return { name: n, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? '#435FBC' : '#F4F4F4', fg: i === 0 ? '#FFFFFF' : '#0000FF' }; }),
-      tables: raw.map(function (r) { var l = looks[r[1]]; return { no: r[0], line1: r[2], line2: r[3] ? r[3] + ' د.ع' : 'فارغة', bg: l.bg, fg: l.fg, edge: l.edge }; }),
+      halls: halls.map(function (n, i) { return { name: n, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? '#CCE8FF' : '#E8E8E8', fg: i === 0 ? '#1A1A1A' : '#2B2B9E' }; }),
+      tables: raw.map(function (r) { var l = looks[r[1]]; return { no: r[0], line1: r[2], line2: r[3] ? r[3] : 'فارغة', bg: l.bg, fg: l.fg, bd: l.bd }; }),
       order: [
-        { qty: 2, item: 'تكة لحم', note: 'بدون بصل', value: '30,000', status: 'جاهز', stColor: '#006400' },
-        { qty: 1, item: 'مشاوي مشكلة (كبير)', note: 'قسم المشاوي', value: '25,000', status: 'قيد التحضير', stColor: '#B00000' },
-        { qty: 1, item: 'سلطة فتوش', note: 'اضافة: دبس رمان', value: '5,000', status: 'جاهز', stColor: '#006400' },
-        { qty: 4, item: 'لبن عيران', note: 'قسم المشروبات', value: '6,000', status: 'جاهز', stColor: '#006400' },
-        { qty: 2, item: 'شاي عراقي', note: 'لم يرسل بعد', value: '6,000', status: 'جديد', stColor: '#000080' }
+        { qty: 2, item: 'تكة لحم', note: 'بدون بصل', value: "30'000", status: 'جاهز', stColor: '#1E7B34' },
+        { qty: 1, item: 'مشاوي مشكلة (كبير)', note: 'قسم المشاوي', value: "25'000", status: 'قيد التحضير', stColor: '#B23A1E' },
+        { qty: 1, item: 'سلطة فتوش', note: 'اضافة: دبس رمان', value: "5'000", status: 'جاهز', stColor: '#1E7B34' },
+        { qty: 4, item: 'لبن عيران', note: 'قسم المشروبات', value: "6'000", status: 'جاهز', stColor: '#1E7B34' },
+        { qty: 2, item: 'شاي عراقي', note: 'لم يرسل بعد', value: "6'000", status: 'جديد', stColor: '#1F5FAF' }
       ],
-      acts: [{ label: 'ارسال للمطبخ' }, { label: 'F3 طباعة الحساب' }, { label: 'نقل / دمج' }, { label: 'تقسيم الحساب' }]
+      keys: [
+        { label: 'ارسال للمطبخ', color: '#4CAF50', path: P.send }, { label: 'طباعة الحساب F3', color: '#E0E0E0', path: P.print },
+        { label: 'نقل / دمج', color: '#4FC3F7', path: P.move }, { label: 'تقسيم الحساب', color: '#FFCA28', path: P.split },
+        { label: 'F5 دفع', color: '#26A69A', path: P.cash }, { label: 'خروج Esc', color: '#BA68C8', path: P.exit }
+      ]
     };
   }
 }
