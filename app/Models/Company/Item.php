@@ -103,6 +103,9 @@ class Item extends CompanyModel
         if ($qty !== 0.0) {
             return 'لا يمكن حذف مادة لها رصيد في المستودعات.';
         }
+        if (InvoiceLine::where('item_id', $this->id)->exists()) {
+            return 'لا يمكن حذف مادة عليها حركات (فواتير).';
+        }
 
         return null;
     }
