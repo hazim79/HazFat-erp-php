@@ -1,0 +1,106 @@
+<?php
+
+/*
+ * القوائم الرئيسية (بترتيب النظام المرجعي 2026 + نقاط البيع والمطاعم).
+ * كل بند: [الاسم, الصلاحية, اسم المسار أو null إن لم يُنفَّذ بعد, الاختصار, المرحلة]
+ * بنود تصاميم الفواتير تُضاف آلياً تحت "ادخال حركة المواد".
+ */
+return [
+    'فتح بطاقات' => [
+        ['فتح وتعديل بطاقة حساب', 'card.account', null, 'Ctrl+ح', 2],
+        ['فتح وتعديل بطاقة صنف رئيسي', 'card.category', null, null, 2],
+        ['فتح وتعديل بطاقة مادة', 'card.item', null, 'Ctrl+م', 2],
+        ['توليد بطاقات مواد بشكل جماعي', 'card.item.multi', null, null, 2],
+        ['فتح وتعديل بطاقة تشابه مواد', 'card.similar', null, null, 2],
+        ['فتح وتعديل بطاقة مستودع', 'card.store', null, null, 2],
+        ['فتح وتعديل بطاقة مشروع', 'card.cost_center', null, null, 2],
+        ['فتح بطاقة عملة', 'card.currency', null, null, 2],
+        ['تعريف المناطق والشوارع', 'card.area', null, null, 2],
+    ],
+    'ادخال الحركات المحاسبية' => [
+        ['ادخال وتعديل إيصال قبض', 'entry.receipt', null, null, 3],
+        ['ادخال وتعديل إيصال دفع', 'entry.payment', null, null, 3],
+        ['ادخال وتعديل أمر قبض', 'entry.order_receipt', null, null, 3],
+        ['ادخال وتعديل أمر دفع', 'entry.order_payment', null, null, 3],
+        ['ادخال وتعديل أمر صرف', 'entry.order_spend', null, null, 3],
+        ['ادخال وتعديل قيد بسيط', 'entry.simple', null, null, 3],
+        ['ادخال وتعديل سند قيد مركب', 'entry.complex', null, null, 3],
+        ['ادخال وتعديل يومية صندوق', 'entry.cash_day', null, 'Ctrl+ص', 3],
+        ['ادخال وتعديل يومية مركبة', 'entry.pro_day', null, null, 3],
+        ['ادخال وتعديل سندات الديون', 'entry.papers', null, null, 3],
+        ['تسديد سندات الديون', 'entry.papers.pay', null, null, 3],
+        ['توليد قيد مركب آلي', 'entry.auto_complex', null, null, 3],
+    ],
+    'تقارير محاسبية' => [
+        ['كشف الحساب', 'report.account_statement', null, 'Ctrl+ك', 5],
+        ['كشف إيصالات القبض والدفع', 'report.receipts', null, null, 5],
+        ['كشف الحركة اليومية', 'report.daily', null, null, 5],
+        ['كشف أرصدة الحسابات', 'report.balances', null, 'Ctrl+د', 5],
+        ['كشف اجمالي للحسابات', 'report.accounts_total', null, null, 5],
+        ['كشف سندات الديون', 'report.papers', null, null, 5],
+        ['دليل الحسابات', 'report.accounts_tree', null, 'Ctrl+ل', 5],
+        ['ميزان المراجعة', 'report.trial_balance', null, 'Ctrl+ز', 5],
+        ['جدول التدفقات النقدية', 'report.cash_flow', null, null, 5],
+        ['كشف اهتلاكات الأصول', 'report.depreciation', null, null, 5],
+        ['كشف اجمالي المشاريع', 'report.cost_centers', null, null, 5],
+        ['كشف زيارات المندوبين', 'report.visits', null, null, 5],
+        ['الحسابات الختامية والقوائم المالية', 'report.final_accounts', null, null, 5],
+    ],
+    'ادخال حركة المواد' => [
+        ['ادخال مناقلات بين المستودعات', 'invoice.transfer', null, null, 4],
+        ['ادخال إيصالات الشحن', 'invoice.shipment', null, null, 4],
+    ],
+    'تقارير مستودعية' => [
+        ['كشف فواتير', 'report.invoices', null, 'F3', 5],
+        ['كشف حركة مادة', 'report.item_movement', null, 'Ctrl+ر', 5],
+        ['جرد مستودع', 'report.stock', null, 'Ctrl+ج', 5],
+        ['كشف اجمالي لمستودع', 'report.stock_total', null, null, 5],
+        ['جرد مستودع بالأرقام التسلسلية', 'report.stock_serial', null, null, 5],
+        ['كشف يومية مستودع', 'report.store_daily', null, null, 5],
+        ['كشف تحليلي للمبيعات والمشتريات', 'report.analysis', null, null, 5],
+        ['كشف احصائي للمبيعات والمشتريات', 'report.statistics', null, null, 5],
+        ['كشف الفواتير المستحقة', 'report.due_invoices', null, null, 5],
+        ['كشف إيصالات الشحن', 'report.shipments', null, null, 5],
+        ['دليل المواد', 'report.items_tree', null, 'Ctrl+و', 5],
+    ],
+    'الملحقات' => [
+        ['ادخال وتعديل معلومات الأرشيف', 'report.archive', null, null, 2],
+        ['تصميم وطباعة الباركود', 'tools.barcode', null, null, 5],
+        ['كشف الفواتير المحذوفة أو المعدلة', 'report.deleted_invoices', null, null, 5],
+        ['كشف القيود المحذوفة أو المعدلة', 'report.deleted_entries', null, null, 5],
+    ],
+    'التصنيع' => [
+        ['ادخال وتعديل نموذج تصنيع', 'manufacturing.recipe', null, null, 4],
+        ['ادخال وتعديل عمليات التصنيع', 'manufacturing.run', null, 'Ctrl+ت', 4],
+        ['كشف التصنيع واحتياجاته', 'report.manufacturing', null, null, 5],
+    ],
+    'نقاط البيع' => [
+        ['شاشة الكاشير', 'pos.cashier', null, 'Ctrl+F11', 6],
+        ['الورديات', 'pos.shift', null, null, 6],
+        ['تقارير الكاشير', 'pos.reports', null, null, 6],
+    ],
+    'المطاعم' => [
+        ['خريطة الطاولات', 'restaurant.tables', null, 'Ctrl+F12', 7],
+        ['شاشة المطبخ', 'restaurant.kitchen', null, null, 7],
+        ['التوصيل', 'restaurant.delivery', null, null, 7],
+        ['تعريفات المطعم', 'restaurant.setup', null, null, 7],
+        ['تقارير المطاعم', 'restaurant.reports', null, null, 7],
+    ],
+    'خدمات' => [
+        ['صيانة الملفات', 'tools.maintenance', null, null, 8],
+        ['نقل حركة من والى فرع شركة آخر', 'tools.transfer', null, null, 8],
+        ['خدمات متفرقة', 'tools.services', null, null, 8],
+        ['تنفيذ أوامر SQL Server', 'tools.sql', null, null, 8],
+    ],
+    'اعدادات البرنامج' => [
+        ['تصميم ثوابت عامة', 'settings.general', 'settings.general', null, 1],
+        ['تصميم اعدادات الفواتير', 'settings.invoice_types', null, null, 4],
+        ['تصميم طباعة الفواتير', 'settings.print', null, null, 5],
+        ['تصميم مصطلحات البرنامج', 'settings.labels', null, null, 2],
+        ['تصميم الصلاحيات الأمنية', 'settings.permissions', 'settings.permissions', null, 1],
+        ['ادخال وتعديل اسم الشركة', null, 'companies', null, 1],
+        ['النسخ الاحتياطي واسترجاع البيانات', 'settings.backup', 'settings.backup', null, 1],
+        ['توزيع الأرباح', 'settings.profit_distribution', null, null, 8],
+        ['تدوير الميزانية', 'settings.rotate', null, null, 8],
+    ],
+];
