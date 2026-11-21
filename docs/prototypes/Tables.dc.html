@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خريطة الطاولات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F2EC}
+a{color:#0F5C63}a:hover{color:#0A3F44}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #F4F2EC; color: #1C2430; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-size: 14px;">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #13212E; color: #F4F2EC;">
+    <h1 style="margin: 0; font-size: 16px; font-weight: 600;">المطعم — خريطة الطاولات</h1>
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #E3E8ED;">
+      <span>مشغولة: <strong style="color: #FFFFFF;">7 من 16</strong></span>
+      <span>طلبات المطبخ: <strong style="color: #FFFFFF;">11 قيد التحضير</strong></span>
+      <span>توصيل: <strong style="color: #FFFFFF;">3 خرجت</strong></span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: #FFFFFF; border-bottom: 1px solid #D9D4C7;">
+    <div role="tablist" aria-label="الصالات" style="display: flex; flex-wrap: wrap; gap: 8px;">
+      <button type="button" role="tab" aria-selected="true" style="min-height: 44px; padding: 0 18px; border: 1px solid #0F5C63; border-radius: 22px; background: #0F5C63; color: #FFFFFF; font: inherit; font-weight: 600;">الصالة الرئيسية</button>
+      <button type="button" role="tab" aria-selected="false" style="min-height: 44px; padding: 0 18px; border: 1px solid #C8C2B4; border-radius: 22px; background: #FFFFFF; color: #1C2430; font: inherit;">العائلات</button>
+      <button type="button" role="tab" aria-selected="false" style="min-height: 44px; padding: 0 18px; border: 1px solid #C8C2B4; border-radius: 22px; background: #FFFFFF; color: #1C2430; font: inherit;">الحديقة</button>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border: 1px solid #C8C2B4; border-radius: 22px; background: #FFFFFF; color: #1C2430; font: inherit;">سفري</button>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border: 1px solid #C8C2B4; border-radius: 22px; background: #FFFFFF; color: #1C2430; font: inherit;">توصيل</button>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #5B6573;">
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #FFFFFF; border: 1px solid #8A9099;"></span>فارغة</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #0F5C63;"></span>مشغولة</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #F2C46B;"></span>طُلب الحساب</span>
+    </div>
+  </div>
+  <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 20px; align-items: flex-start;">
+    <section aria-label="الطاولات" style="flex: 999 1 640px; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;">
+      <sc-for list="{{tables}}" as="t" hint-placeholder-count="16">
+        <button type="button" style="min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 4px; padding: 12px 14px; border: {{t.border}}; border-radius: 10px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; text-align: right;">
+          <span style="font-size: 20px; font-weight: 700;">{{t.no}}</span>
+          <span style="font-size: 12px;">{{t.line1}}</span>
+          <span style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;">{{t.line2}}</span>
+        </button>
+      </sc-for>
+    </section>
+    <aside aria-label="طلب الطاولة 4" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px;">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 600;">الطاولة 4 — 4 أشخاص — النادل علي</h2>
+      <sc-for list="{{order}}" as="o" hint-placeholder-count="5">
+        <div style="display: flex; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #EEEAE0; font-variant-numeric: tabular-nums;">
+          <div style="flex: 1 1 auto; display: flex; flex-direction: column;">
+            <span style="font-weight: 500;">{{o.qty}} × {{o.item}}</span>
+            <span style="font-size: 12px; color: #5B6573;">{{o.note}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <strong>{{o.value}}</strong>
+            <span style="font-size: 12px; color: {{o.stColor}};">{{o.status}}</span>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display: flex; justify-content: space-between; font-variant-numeric: tabular-nums;"><span style="color: #5B6573;">المجموع + خدمة 10%</span><strong>79,200</strong></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums;"><span style="font-weight: 600;">الحساب</span><strong style="font-size: 26px; color: #0F5C63;">79,200 د.ع</strong></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+        <button type="button" style="min-height: 48px; border: 0; border-radius: 6px; background: #0F5C63; color: #FFFFFF; font: inherit; font-weight: 600;">إرسال للمطبخ</button>
+        <button type="button" style="min-height: 48px; border: 1px solid #0F5C63; border-radius: 6px; background: #FFFFFF; color: #0F5C63; font: inherit; font-weight: 600;">طباعة الحساب</button>
+        <button type="button" style="min-height: 44px; border: 1px solid #C8C2B4; border-radius: 6px; background: #FFFFFF; color: #1C2430; font: inherit;">نقل / دمج</button>
+        <button type="button" style="min-height: 44px; border: 1px solid #C8C2B4; border-radius: 6px; background: #FFFFFF; color: #1C2430; font: inherit;">تقسيم الحساب</button>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var looks = {
+      free: { bg: '#FFFFFF', fg: '#1C2430', border: '1px solid #8A9099' },
+      busy: { bg: '#0F5C63', fg: '#FFFFFF', border: '1px solid #0F5C63' },
+      bill: { bg: '#F2C46B', fg: '#1C2430', border: '1px solid #C99A3A' }
+    };
+    var raw = [
+      ['1','free','4 مقاعد',''], ['2','busy','2 أشخاص · 35 د','27,500'], ['3','free','4 مقاعد',''], ['4','busy','4 أشخاص · 22 د','79,200'],
+      ['5','bill','6 أشخاص · 58 د','142,000'], ['6','free','6 مقاعد',''], ['7','busy','3 أشخاص · 12 د','18,000'], ['8','free','2 مقاعد',''],
+      ['9','free','4 مقاعد',''], ['10','busy','5 أشخاص · 40 د','96,500'], ['11','free','4 مقاعد',''], ['12','bill','2 أشخاص · 47 د','31,000'],
+      ['13','busy','8 أشخاص · 15 د','64,000'], ['14','free','8 مقاعد',''], ['15','free','2 مقاعد',''], ['16','free','4 مقاعد','']
+    ];
+    return {
+      tables: raw.map(function (r) {
+        var l = looks[r[1]];
+        return { no: r[0], line1: r[2], line2: r[3] ? r[3] + ' د.ع' : 'فارغة', bg: l.bg, fg: l.fg, border: l.border };
+      }),
+      order: [
+        { qty: 2, item: 'تكة لحم', note: 'بدون بصل', value: '30,000', status: 'جاهز', stColor: '#1F6B3A' },
+        { qty: 1, item: 'مشاوي مشكلة (كبير)', note: 'قسم المشاوي', value: '25,000', status: 'قيد التحضير', stColor: '#7A4E0B' },
+        { qty: 1, item: 'سلطة فتوش', note: 'إضافة: دبس رمان', value: '5,000', status: 'جاهز', stColor: '#1F6B3A' },
+        { qty: 4, item: 'لبن عيران', note: 'قسم المشروبات', value: '6,000', status: 'جاهز', stColor: '#1F6B3A' },
+        { qty: 2, item: 'شاي عراقي', note: 'لم يُرسل بعد', value: '6,000', status: 'جديد', stColor: '#5B6573' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

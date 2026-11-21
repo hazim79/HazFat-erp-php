@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بطاقة مادة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F2EC}
+a{color:#0F5C63}a:hover{color:#0A3F44}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #F4F2EC; color: #1C2430; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-size: 13px;">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #13212E; color: #F4F2EC;">
+    <h1 style="margin: 0; font-size: 16px; font-weight: 600;">ادخال وتعديل بطاقة مادة</h1>
+    <span style="font-size: 12px; color: #C9D2DB;">المادة 1 من 1,842</span>
+  </header>
+  <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 20px; align-items: flex-start;">
+    <div style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+      <section aria-label="المعلومات الأساسية" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 14px; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px;">
+        <sc-for list="{{basic}}" as="f" hint-placeholder-count="12">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6573;">{{f.label}}
+            <input value="{{f.value}}" style="height: 32px; padding: 0 8px; border: 1px solid #C8C2B4; border-radius: 4px; background: #FFFFFF; color: #1C2430; font: inherit; font-size: 13px;">
+          </label>
+        </sc-for>
+      </section>
+      <section aria-labelledby="units" style="background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+        <h2 id="units" style="margin: 0; font-size: 14px; font-weight: 600;">الوحدات والأسعار</h2>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums;">
+            <thead>
+              <tr style="background: #EEF3F3; color: #0A3F44; text-align: right;">
+                <th style="padding: 8px; font-weight: 600;">الوحدة</th>
+                <th style="padding: 8px; font-weight: 600;">عامل التحويل</th>
+                <th style="padding: 8px; font-weight: 600;">الباركود</th>
+                <th style="padding: 8px; font-weight: 600;">سعر الجملة</th>
+                <th style="padding: 8px; font-weight: 600;">نصف الجملة</th>
+                <th style="padding: 8px; font-weight: 600;">المفرق</th>
+                <th style="padding: 8px; font-weight: 600;">المستهلك</th>
+                <th style="padding: 8px; font-weight: 600;">الخاص</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{units}}" as="u" hint-placeholder-count="2">
+                <tr style="border-top: 1px solid #EEEAE0;">
+                  <td style="padding: 8px; font-weight: 500;">{{u.name}}</td>
+                  <td style="padding: 8px;">{{u.factor}}</td>
+                  <td style="padding: 8px; direction: ltr; text-align: right;">{{u.barcode}}</td>
+                  <td style="padding: 8px;">{{u.p1}}</td>
+                  <td style="padding: 8px;">{{u.p2}}</td>
+                  <td style="padding: 8px;">{{u.p3}}</td>
+                  <td style="padding: 8px;">{{u.p4}}</td>
+                  <td style="padding: 8px;">{{u.p5}}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px;">
+        <section aria-labelledby="pricing" style="flex: 1 1 340px; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <h2 id="pricing" style="margin: 0; font-size: 14px; font-weight: 600;">التسعير</h2>
+          <sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
+            <div style="display: flex; justify-content: space-between; gap: 8px;"><span style="color: #5B6573;">{{r.price}}</span><strong>{{r.rule}}</strong></div>
+          </sc-for>
+          <div style="display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid #EEEAE0;"><span style="color: #5B6573;">تقريب السعر لأقرب</span><strong>250</strong></div>
+        </section>
+        <section aria-labelledby="bonus" style="flex: 1 1 300px; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <h2 id="bonus" style="margin: 0; font-size: 14px; font-weight: 600;">المواد الإضافية (هدايا)</h2>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">المادة الإضافية</span><strong>كيبل HDMI 2م</strong></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">حد الإضافة / كمية الإضافة</span><strong>1 / 1 مجانية</strong></div>
+          <div style="display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid #EEEAE0;"><span style="color: #5B6573;">حساب المبيعات / المشتريات</span><strong>4511 / 341</strong></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">الضريبة المضافة</span><strong>0%</strong></div>
+        </section>
+      </div>
+    </div>
+    <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+      <section aria-labelledby="cost" style="background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-variant-numeric: tabular-nums;">
+        <h2 id="cost" style="margin: 0; font-size: 14px; font-weight: 600;">الكلفة</h2>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">وسطي الشراء</span><strong>1,050,000</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">آخر شراء (14/11/2026)</span><strong>1,060,000</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">أعلى شراء</span><strong>1,090,000</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">السعر النظامي / سعر الجرد</span><strong>1,200,000 / 1,050,000</strong></div>
+      </section>
+      <section aria-labelledby="stock" style="background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+        <h2 id="stock" style="margin: 0; font-size: 14px; font-weight: 600;">الرصيد في المستودعات</h2>
+        <sc-for list="{{stock}}" as="s" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">{{s.store}}</span><strong>{{s.qty}}</strong></div>
+        </sc-for>
+        <div style="display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid #EEEAE0;"><span style="color: #5B6573;">الحد الأدنى / الأعلى</span><strong>5 / 60</strong></div>
+      </section>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #0F5C63; border-radius: 4px; background: #FFFFFF; color: #0F5C63; font: inherit;">كشف حركة المادة</button>
+        <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #0F5C63; border-radius: 4px; background: #FFFFFF; color: #0F5C63; font: inherit;">المواد المشابهة</button>
+        <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #0F5C63; border-radius: 4px; background: #FFFFFF; color: #0F5C63; font: inherit;">جرد صنف</button>
+      </div>
+    </aside>
+  </div>
+  <footer style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #D9D4C7;">
+    <sc-for list="{{keys}}" as="k" hint-placeholder-count="5">
+      <button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #C8C2B4; border-radius: 4px; background: #FFFFFF; color: #1C2430; font: inherit; font-weight: 500;"><span style="color: #7A4E0B; font-weight: 700; direction: ltr;">{{k.key}}</span> {{k.label}}</button>
+    </sc-for>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      basic: [
+        { label: 'رقم المادة', value: '1024' },
+        { label: 'رمز المادة', value: 'TV-SM-55' },
+        { label: 'اسم المادة', value: 'تلفزيون سامسونج 55' },
+        { label: 'الاسم الأجنبي', value: 'Samsung TV 55"' },
+        { label: 'الصنف', value: 'الأجهزة ← شاشات' },
+        { label: 'نوع المادة', value: 'مخزني' },
+        { label: 'الاسم العلمي', value: '' },
+        { label: 'الشرح 1 (الماركة)', value: 'سامسونج' },
+        { label: 'الشرح 2 (المنشأ)', value: 'كوريا' },
+        { label: 'الشرح 3', value: '' },
+        { label: 'الشرح 4', value: '' },
+        { label: 'المعادلة الحسابية', value: '' }
+      ],
+      units: [
+        { name: 'قطعة', factor: '1', barcode: '8806094215537', p1: '1,150,000', p2: '1,180,000', p3: '1,250,000', p4: '1,275,000', p5: '1,120,000' },
+        { name: 'كارتون', factor: '2', barcode: '8806094215544', p1: '2,280,000', p2: '2,340,000', p3: '2,480,000', p4: '2,530,000', p5: '2,220,000' }
+      ],
+      rules: [
+        { price: 'سعر الجملة', rule: 'وسطي التكلفة + 9.5%' },
+        { price: 'نصف الجملة', rule: 'وسطي التكلفة + 12.5%' },
+        { price: 'المفرق', rule: 'السعر النظامي + 4%' },
+        { price: 'المستهلك', rule: 'سعر ثابت' },
+        { price: 'الخاص', rule: 'آخر تكلفة + 5.5%' }
+      ],
+      stock: [
+        { store: '1 — المستودع الرئيسي', qty: '18 قطعة' },
+        { store: '2 — معرض الكرادة', qty: '4 قطع' },
+        { store: '3 — مستودع المنصور', qty: '0' }
+      ],
+      keys: [
+        { key: 'F5', label: 'حفظ ومتابعة' },
+        { key: 'F8', label: 'حذف' },
+        { key: 'PgUp', label: 'السابق' },
+        { key: 'PgDn', label: 'التالي' },
+        { key: 'Esc', label: 'خروج' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
