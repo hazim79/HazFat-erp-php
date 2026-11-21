@@ -9,67 +9,60 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F4F2EC}
-a{color:#0F5C63}a:hover{color:#0A3F44}
+body{margin:0;background:#808080}
+a{color:#0000FF}a:hover{color:#000080}
 </style>
 </helmet>
-<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #F4F2EC; color: #1C2430; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-size: 14px;">
-  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #13212E; color: #F4F2EC;">
-    <div style="display: flex; align-items: center; gap: 12px;">
-      <span style="display: inline-flex; width: 34px; height: 34px; border-radius: 6px; background: #0F5C63; align-items: center; justify-content: center; font-weight: 700;">HF</span>
-      <div style="display: flex; flex-direction: column;">
-        <strong style="font-size: 16px;">HazFat ERP</strong>
-        <span style="font-size: 12px; color: #C9D2DB;">المحاسبة والمستودعات</span>
-      </div>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; color: #E3E8ED;">
-      <span>الشركة: <strong style="color: #FFFFFF;">شركة بغداد</strong></span>
-      <span>السنة: <strong style="color: #FFFFFF;">2026</strong></span>
-      <span>المستخدم: <strong style="color: #FFFFFF;">مدير النظام</strong></span>
-      <span>21/11/2026 — 20 جمادى الأولى 1448</span>
-    </div>
-  </header>
-  <nav aria-label="القائمة الرئيسية" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 12px; background: #FFFFFF; border-bottom: 1px solid #D9D4C7;">
+<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #D4D0C8; color: #000000; font-family: 'Noto Naskh Arabic', 'Simplified Arabic', Tahoma, serif; font-size: 15px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 8px; background: linear-gradient(to left, #0A246A, #A6CAF0); color: #FFFFFF; font-family: Tahoma, sans-serif; font-size: 13px; font-weight: 700;">
+    <span>HazFat ERP للمحاسبة والمستودعات — شركة بغداد 2026</span>
+    <span aria-hidden="true" style="display: flex; gap: 2px;">
+      <span style="width: 18px; height: 16px; background: #D4D0C8; border: 1px solid #FFFFFF; border-left-color: #404040; border-top-color: #FFFFFF; border-bottom-color: #404040;"></span>
+      <span style="width: 18px; height: 16px; background: #D4D0C8; border: 1px solid #FFFFFF; border-left-color: #404040; border-bottom-color: #404040;"></span>
+      <span style="width: 18px; height: 16px; background: #D4D0C8; border: 1px solid #FFFFFF; border-left-color: #404040; border-bottom-color: #404040;"></span>
+    </span>
+  </div>
+  <nav aria-label="القائمة الرئيسية" style="display: flex; flex-wrap: wrap; gap: 0; padding: 2px 4px; background: #D4D0C8; border-bottom: 1px solid #808080;">
     <sc-for list="{{menus}}" as="m" hint-placeholder-count="10">
-      <a href="#" style="padding: 8px 12px; border-radius: 4px; color: #1C2430; text-decoration: none; font-weight: 500;">{{m.label}}</a>
+      <a href="#" style="padding: 3px 12px; color: #000000; text-decoration: none; font-size: 15px;">{{m.label}}</a>
     </sc-for>
   </nav>
-  <main style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; align-items: flex-start;">
-    <section aria-labelledby="desk" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
-      <h1 id="desk" style="margin: 0; font-size: 18px; font-weight: 600;">سطح المكتب</h1>
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+  <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; background: #E4E4E4; align-items: flex-start;">
+    <section aria-labelledby="desk" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
+      <h1 id="desk" style="margin: 0; padding: 4px 10px; background: #435FBC; color: #FFFFFF; font-size: 17px; font-weight: 700;">سطح المكتب</h1>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
         <sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
-          <a href="#" style="display: flex; flex-direction: column; gap: 6px; min-height: 92px; padding: 14px; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; color: #1C2430; text-decoration: none;">
-            <span style="font-weight: 600; font-size: 15px;">{{t.label}}</span>
-            <span style="font-size: 12px; color: #5B6573;">{{t.hint}}</span>
-            <span style="margin-top: auto; align-self: flex-start; padding: 2px 8px; border-radius: 4px; background: #FBF1DE; color: #7A4E0B; font-size: 12px; font-weight: 600; direction: ltr;">{{t.key}}</span>
+          <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 74px; padding: 8px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 2px 2px 0 #B5B5B5; color: #0000FF; text-decoration: none; text-align: center;">
+            <span style="font-weight: 700; font-size: 16px;">{{t.label}}</span>
+            <span style="font-family: Tahoma, sans-serif; font-size: 12px; color: #000080; direction: ltr;">{{t.key}}</span>
           </a>
         </sc-for>
       </div>
     </section>
-    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
-      <section aria-labelledby="info" style="background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-        <h2 id="info" style="margin: 0; font-size: 15px; font-weight: 600;">نافذة المعلومات</h2>
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">الصندوق</span><strong>12,450,000 د.ع</strong></div>
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">مبيعات اليوم</span><strong>3,180,000 د.ع</strong></div>
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">سعر الدولار</span><strong>1,310 د.ع</strong></div>
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">قاعدة البيانات</span><strong style="direction: ltr;">HazFatErp_06_2026</strong></div>
+    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+      <section aria-labelledby="info" style="border: 2px groove #FFFFFF; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: #E4E4E4;">
+        <h2 id="info" style="margin: 0; font-size: 16px; font-weight: 700; color: #000080;">نافذة المعلومات</h2>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #B00000;">الشركة</span><strong style="color: #000080;">شركة بغداد</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #B00000;">السنة المالية</span><strong style="color: #000080;">2026</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #B00000;">المستخدم</span><strong style="color: #000080;">مدير النظام</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #B00000;">التاريخ</span><strong style="color: #000080;">21/11/2026</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span style="color: #B00000;">الهجري</span><strong style="color: #000080;">20 جمادى الأولى 1448</strong></div>
       </section>
-      <section aria-labelledby="rem" style="background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
-        <h2 id="rem" style="margin: 0; font-size: 15px; font-weight: 600;">رسائل التذكير</h2>
+      <section aria-labelledby="rem" style="border: 2px groove #FFFFFF; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: #E4E4E4;">
+        <h2 id="rem" style="margin: 0; font-size: 16px; font-weight: 700; color: #000080;">رسائل التذكير</h2>
         <sc-for list="{{reminders}}" as="r" hint-placeholder-count="4">
-          <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid #EEEAE0;">
-            <span style="font-weight: 500;">{{r.title}}</span>
-            <span style="font-size: 12px; color: #5B6573;">{{r.detail}}</span>
-          </div>
+          <div style="padding: 4px 6px; background: #FFFFE1; border: 1px solid #808080; font-size: 14px;">{{r.text}}</div>
         </sc-for>
       </section>
+      <button type="button" style="height: 40px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 2px 2px 0 #B5B5B5; color: #0000FF; font: inherit; font-weight: 700;">آلة حاسبة F9</button>
     </aside>
-  </main>
-  <footer style="display: flex; flex-wrap: wrap; gap: 16px; padding: 8px 20px; background: #FFFFFF; border-top: 1px solid #D9D4C7; font-size: 12px; color: #5B6573;">
-    <span>F9 آلة حاسبة</span><span>Ctrl+ف الفواتير</span><span>Ctrl+ح بطاقة حساب</span><span>Ctrl+ك كشف حساب</span><span>Esc خروج</span>
+  </div>
+  <footer style="display: flex; flex-wrap: wrap; gap: 0; background: #D4D0C8; border-top: 1px solid #FFFFFF; font-family: Tahoma, sans-serif; font-size: 12px;">
+    <span style="padding: 3px 10px; border: 1px solid #808080; border-top-color: #808080; border-left-color: #FFFFFF;">جاهز</span>
+    <span style="padding: 3px 10px; border: 1px solid #808080; border-left-color: #FFFFFF; direction: ltr;">HazFatErp_06_2026</span>
+    <span style="padding: 3px 10px; border: 1px solid #808080; border-left-color: #FFFFFF;">الخادم: CENTER-PC</span>
   </footer>
 </div>
 </x-dc>
@@ -79,24 +72,24 @@ class Component extends DCLogic {
     return {
       menus: ['البطاقات','الحركات المحاسبية','تقارير المحاسبة','حركة المواد','تقارير المستودعات','التصنيع','نقاط البيع','المطاعم','أدوات','الإعدادات'].map(function (l) { return { label: l }; }),
       tiles: [
-        { label: 'ادخال الفواتير', hint: 'بيع، شراء، مردود', key: 'Ctrl+ف' },
-        { label: 'فتح بطاقة مادة', hint: 'الوحدات والأسعار والباركود', key: 'Ctrl+م' },
-        { label: 'فتح بطاقة حساب', hint: 'زبائن وموردون وصناديق', key: 'Ctrl+ح' },
-        { label: 'حركة الصندوق', hint: 'مقبوضات ومدفوعات', key: 'Ctrl+ص' },
-        { label: 'كشف حساب', hint: 'حركة ورصيد تراكمي', key: 'Ctrl+ك' },
-        { label: 'دليل الحسابات', hint: 'الشجرة والأرصدة', key: 'Ctrl+ل' },
-        { label: 'حركة مادة', hint: 'داخل وخارج ورصيد', key: 'Ctrl+ر' },
-        { label: 'جرد مستودع', hint: 'الكميات والقيم', key: 'Ctrl+ج' },
-        { label: 'ميزان المراجعة', hint: 'أرصدة وحركة', key: 'Ctrl+ز' },
-        { label: 'شاشة الكاشير', hint: 'نقطة البيع', key: 'Ctrl+F11' },
-        { label: 'خريطة الطاولات', hint: 'المطعم', key: 'Ctrl+F12' },
-        { label: 'طباعة الباركود', hint: 'لصاقات المواد', key: 'Ctrl+ب' }
+        { label: 'ادخال الفواتير', key: 'Ctrl+ف' },
+        { label: 'فتح بطاقة مادة', key: 'Ctrl+م' },
+        { label: 'فتح بطاقة حساب', key: 'Ctrl+ح' },
+        { label: 'ادخال حركة صندوق', key: 'Ctrl+ص' },
+        { label: 'اظهار كشف حساب', key: 'Ctrl+ك' },
+        { label: 'اظهار دليل الحسابات', key: 'Ctrl+ل' },
+        { label: 'حركة مادة', key: 'Ctrl+ر' },
+        { label: 'جرد مستودع', key: 'Ctrl+ج' },
+        { label: 'ميزان المراجعة', key: 'Ctrl+ز' },
+        { label: 'شاشة الكاشير', key: 'Ctrl+F11' },
+        { label: 'خريطة الطاولات', key: 'Ctrl+F12' },
+        { label: 'طباعة الباركود', key: 'Ctrl+ب' }
       ],
       reminders: [
-        { title: 'فواتير مستحقة اليوم: 4', detail: 'إجمالي 8,250,000 د.ع — كشف الفواتير المستحقة' },
-        { title: 'شيكات قبض تستحق خلال 3 أيام: 2', detail: 'شركة النهرين — 5,000,000 د.ع' },
-        { title: 'مواد بلغت الحد الأدنى: 7', detail: 'جرد مستودع ← المستودع الرئيسي' },
-        { title: 'آخر نسخة احتياطية', detail: 'Back\\20261120.zip — أمس 23:10' }
+        { text: 'فواتير مستحقة اليوم: 4 — 8,250,000 د.ع' },
+        { text: 'شيكات قبض تستحق خلال 3 أيام: 2' },
+        { text: 'مواد بلغت الحد الأدنى: 7' },
+        { text: 'آخر نسخة احتياطية: Back\\20261120.zip' }
       ]
     };
   }

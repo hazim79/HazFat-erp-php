@@ -9,152 +9,139 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F4F2EC}
-a{color:#0F5C63}a:hover{color:#0A3F44}
+body{margin:0;background:#808080}
+a{color:#0000FF}a:hover{color:#000080}
 </style>
 </helmet>
-<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #F4F2EC; color: #1C2430; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-size: 13px;">
-  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #13212E; color: #F4F2EC;">
-    <h1 style="margin: 0; font-size: 16px; font-weight: 600;">ادخال وتعديل فاتورة — فواتير البيع والشراء</h1>
-    <span style="font-size: 12px; color: #C9D2DB;">شركة بغداد · 2026 · مدير النظام</span>
-  </header>
-  <section aria-label="رأس الفاتورة" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 14px; padding: 16px 20px; background: #FFFFFF; border-bottom: 1px solid #D9D4C7;">
-    <sc-for list="{{head}}" as="f" hint-placeholder-count="18">
-      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6573;">{{f.label}}
-        <input value="{{f.value}}" style="height: 32px; padding: 0 8px; border: 1px solid #C8C2B4; border-radius: 4px; background: #FFFFFF; color: #1C2430; font: inherit; font-size: 13px;">
-      </label>
-    </sc-for>
-  </section>
-  <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 20px; align-items: flex-start;">
-    <section aria-label="بنود الفاتورة" style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
-      <div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px;">
-        <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums;">
-          <thead>
-            <tr style="background: #EEF3F3; color: #0A3F44; text-align: right;">
-              <th style="padding: 8px; font-weight: 600;">#</th>
-              <th style="padding: 8px; font-weight: 600;">المادة</th>
-              <th style="padding: 8px; font-weight: 600;">الوحدة</th>
-              <th style="padding: 8px; font-weight: 600;">الكمية</th>
-              <th style="padding: 8px; font-weight: 600;">السعر</th>
-              <th style="padding: 8px; font-weight: 600;">الحسم</th>
-              <th style="padding: 8px; font-weight: 600;">القيمة</th>
-              <th style="padding: 8px; font-weight: 600;">الرقم التسلسلي</th>
-              <th style="padding: 8px; font-weight: 600;">الربح %</th>
-            </tr>
-          </thead>
-          <tbody>
-            <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
-              <tr style="border-top: 1px solid #EEEAE0;">
-                <td style="padding: 8px; color: #5B6573;">{{l.n}}</td>
-                <td style="padding: 8px; font-weight: 500;">{{l.item}}</td>
-                <td style="padding: 8px;">{{l.unit}}</td>
-                <td style="padding: 8px;">{{l.qty}}</td>
-                <td style="padding: 8px;">{{l.price}}</td>
-                <td style="padding: 8px;">{{l.disc}}</td>
-                <td style="padding: 8px; font-weight: 600;">{{l.value}}</td>
-                <td style="padding: 8px; direction: ltr; text-align: right;">{{l.serial}}</td>
-                <td style="padding: 8px; color: #1F6B3A;">{{l.profit}}</td>
-              </tr>
-            </sc-for>
-            <tr style="border-top: 1px solid #EEEAE0; background: #FFFBF2;">
-              <td style="padding: 8px; color: #5B6573;">7</td>
-              <td colspan="8" style="padding: 8px; color: #5B6573;">اكتب رقم المادة أو جزءاً من اسمها أو امسح الباركود…</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-        <div style="flex: 1 1 360px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 14px; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px;">
-          <span style="color: #5B6573;">المجموع</span><strong style="text-align: left;">4,420,000</strong>
-          <span style="color: #5B6573;">حسم 2% (ح 4513 حسم مبيعات)</span><strong style="text-align: left;">88,400 −</strong>
-          <span style="color: #5B6573;">الضريبة (على المادة)</span><strong style="text-align: left;">0</strong>
-          <span style="color: #5B6573;">الدفعة النقدية</span><strong style="text-align: left;">2,000,000</strong>
-        </div>
-        <div style="flex: 1 1 260px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 14px 18px; background: #0F5C63; color: #FFFFFF; border-radius: 8px;">
-          <span style="font-size: 13px; color: #D6ECEC;">الصافي للدفع</span>
-          <strong style="font-size: 28px; font-variant-numeric: tabular-nums;">4,331,600 د.ع</strong>
-          <span style="font-size: 12px; color: #D6ECEC;">أربعة ملايين وثلاثمئة وواحد وثلاثون ألفاً وستمئة دينار عراقي</span>
-        </div>
-      </div>
+<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #808080; color: #000000; font-family: 'Noto Naskh Arabic', 'Traditional Arabic', Tahoma, serif; font-size: 15px; padding: 12px; box-sizing: border-box;">
+  <div style="flex: 1 1 auto; display: flex; flex-direction: column; background: #E4E4E4; border: 2px outset #FFFFFF;">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 8px; background: linear-gradient(to left, #0A246A, #A6CAF0); color: #FFFFFF; font-family: Tahoma, sans-serif; font-size: 13px; font-weight: 700;">
+      <h1 style="margin: 0; font-size: 13px;">ادخال وتعديل فاتورة — فواتير البيع والشراء</h1>
+      <span aria-hidden="true" style="width: 18px; height: 16px; background: #D4D0C8; border: 1px solid #404040; border-top-color: #FFFFFF; border-right-color: #FFFFFF;"></span>
+    </div>
+    <section aria-label="رأس الفاتورة" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 12px; padding: 10px 12px; border-bottom: 2px groove #FFFFFF;">
+      <sc-for list="{{head}}" as="f" hint-placeholder-count="18">
+        <label style="display: flex; align-items: center; gap: 6px; color: #B00000; font-weight: 600; font-size: 14px; white-space: nowrap;">{{f.label}}
+          <input value="{{f.value}}" style="flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 4px; border: 2px inset #FFFFFF; background: {{f.bg}}; color: #000080; font: inherit; font-weight: 600; font-size: 14px;">
+        </label>
+      </sc-for>
     </section>
-    <aside aria-label="أسعار المادة" style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
-      <section style="background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-        <h2 style="margin: 0; font-size: 14px; font-weight: 600;">تلفزيون سامسونج 55 — أسعار المادة</h2>
-        <sc-for list="{{prices}}" as="p" hint-placeholder-count="9">
-          <div style="display: flex; justify-content: space-between; font-variant-numeric: tabular-nums;"><span style="color: #5B6573;">{{p.label}}</span><strong>{{p.value}}</strong></div>
-        </sc-for>
-      </section>
-      <section style="background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-        <h2 style="margin: 0; font-size: 14px; font-weight: 600;">الحساب 1611 — شركة الشمس</h2>
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">الرصيد</span><strong>6,750,000 مدين</strong></div>
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">الائتمان المسموح</span><strong>10,000,000</strong></div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;">
-          <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #0F5C63; border-radius: 4px; background: #FFFFFF; color: #0F5C63; font: inherit;">كشف الحساب</button>
-          <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #0F5C63; border-radius: 4px; background: #FFFFFF; color: #0F5C63; font: inherit;">بطاقة الحساب</button>
+    <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 12px; align-items: flex-start;">
+      <section aria-label="بنود الفاتورة" style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 8px;">
+        <div style="overflow-x: auto; background: #FFFFFF; border: 2px inset #FFFFFF;">
+          <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px;">
+            <thead>
+              <tr style="background: #D4D0C8; text-align: right;">
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">م</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">اسم المادة</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">الوحدة</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">الكمية</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">السعر</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">الحسم</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">القيمة</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">الرقم التسلسلي</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">ع1</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700; color: #000080;">ع2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{lines}}" as="l" hint-placeholder-count="8">
+                <tr style="background: {{l.bg}};">
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;">{{l.n}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080; font-weight: 600;">{{l.item}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;">{{l.unit}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;">{{l.qty}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;">{{l.price}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;">{{l.disc}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0; font-weight: 700;">{{l.value}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0; direction: ltr; text-align: right;">{{l.serial}}</td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;"></td>
+                  <td style="padding: 3px 6px; border: 1px solid #C0C0C0;"></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px; padding: 8px; border: 2px groove #FFFFFF;">
+          <sc-for list="{{foot}}" as="f" hint-placeholder-count="8">
+            <label style="display: flex; align-items: center; gap: 6px; color: #B00000; font-weight: 600; font-size: 14px; white-space: nowrap;">{{f.label}}
+              <input value="{{f.value}}" style="flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 4px; border: 2px inset #FFFFFF; background: #F8F8F8; color: #000080; font: inherit; font-weight: 700; font-size: 14px; text-align: left;">
+            </label>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; background: #FFFFE1; border: 1px solid #808080;">
+          <span style="color: #B00000; font-weight: 700; font-size: 17px;">الصافي للدفع</span>
+          <strong style="color: #000080; font-size: 24px; font-variant-numeric: tabular-nums;">4,331,600</strong>
+          <span style="font-size: 13px; color: #000000;">أربعة ملايين وثلاثمئة وواحد وثلاثون ألفاً وستمئة دينار عراقي</span>
         </div>
       </section>
-    </aside>
+      <aside aria-label="أسعار المادة" style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 2px groove #FFFFFF;">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700; color: #000080;">اسعار المواد — تلفزيون سامسونج 55</h2>
+        <sc-for list="{{prices}}" as="p" hint-placeholder-count="9">
+          <div style="display: flex; justify-content: space-between; font-size: 14px; font-variant-numeric: tabular-nums;"><span style="color: #B00000; font-weight: 600;">{{p.label}}</span><strong style="color: #000080;">{{p.value}}</strong></div>
+        </sc-for>
+        <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
+          <sc-for list="{{links}}" as="k" hint-placeholder-count="5">
+            <button type="button" style="height: 30px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 1px 1px 0 #B5B5B5; color: #0000FF; font: inherit; font-size: 14px; font-weight: 600;">{{k.label}}</button>
+          </sc-for>
+        </div>
+      </aside>
+    </div>
+    <footer style="display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 2px groove #FFFFFF;">
+      <sc-for list="{{keys}}" as="k" hint-placeholder-count="6">
+        <button type="button" style="min-width: 104px; height: 34px; padding: 0 10px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 2px 2px 0 #B5B5B5; color: #0000FF; font: inherit; font-weight: 700;">{{k.label}}</button>
+      </sc-for>
+      <span style="margin-inline-start: auto; align-self: center; font-family: Tahoma, sans-serif; font-size: 12px; color: #000080;">HazFat ERP 2026</span>
+    </footer>
   </div>
-  <footer style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #D9D4C7;">
-    <sc-for list="{{keys}}" as="k" hint-placeholder-count="6">
-      <button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #C8C2B4; border-radius: 4px; background: #FFFFFF; color: #1C2430; font: inherit; font-weight: 500;"><span style="color: #7A4E0B; font-weight: 700; direction: ltr;">{{k.key}}</span> {{k.label}}</button>
-    </sc-for>
-  </footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":820}}'>
 class Component extends DCLogic {
   renderVals() {
+    var head = [
+      ['نوع الفاتورة', 'فاتورة بيع'], ['دفتر الفواتير', '1'], ['الرقم المتسلسل', '1284'],
+      ['رقـم الوثيقة', 'B-0921'], ['التاريخ', '21/11/2026'], ['طريقة الدفع', 'آجل'],
+      ['رقم الحساب', '1611 شركة الشمس'], ['حساب الصندوق', '181 صندوق'], ['حساب البضاعة', '1 المستودع'],
+      ['اسعار المواد', 'سعر الجملة'], ['اسم العملة', 'دينار عراقي'], ['سعر العملة', '1'],
+      ['اسم المشروع', 'الفرع الرئيسي'], ['حساب المندوب', 'أحمد علي'], ['رقـم الطلبية', ''],
+      ['عرض السعر', ''], ['مذكرة المستودع', ''], ['حساب الضريبة', '']
+    ];
+    var lines = [
+      [1, 'تلفزيون سامسونج 55', 'قطعة', 2, '1,150,000', '0', '2,300,000', 'SM55-88412'],
+      [2, 'ثلاجة LG 18 قدم', 'قطعة', 1, '980,000', '20,000', '960,000', 'LG18-20117'],
+      [3, 'مكيف سبليت 1.5 طن', 'قطعة', 1, '720,000', '0', '720,000', ''],
+      [4, 'كيبل HDMI 2م', 'كارتون', 1, '240,000', '0', '240,000', ''],
+      [5, 'ريموت عام', 'قطعة', 10, '20,000', '0', '200,000', ''],
+      [6, 'كيبل HDMI 2م (اضافية)', 'قطعة', 2, '0', '0', '0', ''],
+      [7, '', '', '', '', '', '', ''],
+      [8, '', '', '', '', '', '', '']
+    ];
     return {
-      head: [
-        { label: 'نوع الفاتورة', value: 'فاتورة بيع' },
-        { label: 'دفتر الفواتير', value: '1 — الدفتر العام' },
-        { label: 'الرقم المتسلسل', value: '1284' },
-        { label: 'رقم الوثيقة', value: 'B-0921' },
-        { label: 'التاريخ', value: '21/11/2026' },
-        { label: 'طريقة الدفع', value: 'آجل' },
-        { label: 'رقم الحساب', value: '1611 شركة الشمس' },
-        { label: 'حساب الصندوق', value: '181 صندوق' },
-        { label: 'حساب البضاعة', value: '1 المستودع الرئيسي' },
-        { label: 'أسعار المواد', value: 'سعر الجملة' },
-        { label: 'العملة', value: 'دينار عراقي' },
-        { label: 'سعر العملة', value: '1' },
-        { label: 'اسم المشروع', value: 'الفرع الرئيسي' },
-        { label: 'حساب المندوب', value: 'أحمد علي' },
-        { label: 'رقم الطلبية', value: '' },
-        { label: 'تاريخ الاستحقاق', value: '21/12/2026' },
-        { label: 'مذكرة المستودع', value: '' },
-        { label: 'النظام المرجعي', value: 'توريد شهر تشرين الثاني' }
-      ],
-      lines: [
-        { n: 1, item: 'تلفزيون سامسونج 55', unit: 'قطعة', qty: 2, price: '1,150,000', disc: '0', value: '2,300,000', serial: 'SM55-88412', profit: '9.5%' },
-        { n: 2, item: 'ثلاجة LG 18 قدم', unit: 'قطعة', qty: 1, price: '980,000', disc: '20,000', value: '960,000', serial: 'LG18-20117', profit: '7.1%' },
-        { n: 3, item: 'مكيف سبليت 1.5 طن', unit: 'قطعة', qty: 1, price: '720,000', disc: '0', value: '720,000', serial: '', profit: '11.2%' },
-        { n: 4, item: 'كيبل HDMI 2م', unit: 'كارتون (20)', qty: 1, price: '240,000', disc: '0', value: '240,000', serial: '', profit: '25.0%' },
-        { n: 5, item: 'ريموت عام', unit: 'قطعة', qty: 10, price: '20,000', disc: '0', value: '200,000', serial: '', profit: '30.0%' },
-        { n: 6, item: 'كيبل HDMI 2م (هدية)', unit: 'قطعة', qty: 2, price: '0', disc: '0', value: '0', serial: '', profit: '—' }
+      head: head.map(function (h, i) { return { label: h[0], value: h[1], bg: i === 6 ? '#FFFF80' : '#F8F8F8' }; }),
+      lines: lines.map(function (l, i) { return { n: l[0], item: l[1], unit: l[2], qty: l[3], price: l[4], disc: l[5], value: l[6], serial: l[7], bg: i === 6 ? '#FFFF80' : '#FFFFFF' }; }),
+      foot: [
+        { label: 'المجموع', value: '4,420,000' }, { label: 'الحسم %', value: '2' },
+        { label: 'قيمة الحسم', value: '88,400' }, { label: 'الضريبة', value: '0' },
+        { label: 'الدفعة', value: '2,000,000' }, { label: 'الحساب المدين', value: '1611' },
+        { label: 'الحساب الدائن', value: '4511' }, { label: 'الباقي', value: '2,331,600' }
       ],
       prices: [
-        { label: 'وسطي الشراء', value: '1,050,000' },
-        { label: 'آخر شراء', value: '1,060,000' },
-        { label: 'السعر النظامي', value: '1,200,000' },
-        { label: 'سعر الجملة', value: '1,150,000' },
-        { label: 'سعر نصف الجملة', value: '1,180,000' },
-        { label: 'سعر المفرق', value: '1,250,000' },
-        { label: 'سعر المستهلك', value: '1,275,000' },
-        { label: 'السعر الخاص', value: '1,120,000' },
-        { label: 'آخر مبيع لهذا الزبون', value: '1,140,000' }
+        { label: 'وسطي الشراء', value: '1,050,000' }, { label: 'آخـر شراء', value: '1,060,000' },
+        { label: 'السعر النظامي', value: '1,200,000' }, { label: 'سعر الجملة', value: '1,150,000' },
+        { label: 'سعر نصف الجملة', value: '1,180,000' }, { label: 'سعر المفرق', value: '1,250,000' },
+        { label: 'سعر المستهلك', value: '1,275,000' }, { label: 'السعر الخاص', value: '1,120,000' },
+        { label: 'سعر آخر بيع لهذا الزبون', value: '1,140,000' }
+      ],
+      links: [
+        { label: 'كشف حركة المادة' }, { label: 'المواد المشابهة' }, { label: 'بطاقة المادة' },
+        { label: 'كشف الحساب' }, { label: 'بطاقة الحساب' }
       ],
       keys: [
-        { key: 'F5', label: 'حفظ ومتابعة' },
-        { key: 'F3', label: 'طباعة' },
-        { key: 'F4', label: 'بحث' },
-        { key: 'F8', label: 'حذف' },
-        { key: 'PgUp', label: 'السابق' },
-        { key: 'PgDn', label: 'التالي' },
-        { key: 'Esc', label: 'خروج' }
+        { label: 'F5  متابعة' }, { label: 'F3  طباعة' }, { label: 'PgUp السابق' },
+        { label: 'PgDn  التالي' }, { label: 'F8  حذف' }, { label: 'Esc   خروج' }
       ]
     };
   }

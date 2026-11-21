@@ -9,69 +9,77 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F4F2EC}
-a{color:#0F5C63}a:hover{color:#0A3F44}
+body{margin:0;background:#808080}
+a{color:#0000FF}a:hover{color:#000080}
 </style>
 </helmet>
-<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #F4F2EC; color: #1C2430; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-size: 14px;">
-  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #13212E; color: #F4F2EC;">
-    <h1 style="margin: 0; font-size: 16px; font-weight: 600;">نقطة البيع — الكاشير 1</h1>
-    <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #E3E8ED;">
-      <span>الوردية: <strong style="color: #FFFFFF;">#312 مفتوحة منذ 08:00</strong></span>
-      <span>الكاشير: <strong style="color: #FFFFFF;">سارة حسن</strong></span>
-      <span>المستودع: <strong style="color: #FFFFFF;">معرض الكرادة</strong></span>
+<div dir="rtl" style="min-height: 820px; display: flex; flex-direction: column; background: #808080; color: #000000; font-family: 'Noto Naskh Arabic', 'Simplified Arabic', Tahoma, serif; font-size: 15px; padding: 12px; box-sizing: border-box;">
+  <div style="flex: 1 1 auto; display: flex; flex-direction: column; background: #E4E4E4; border: 2px outset #FFFFFF;">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 8px; background: linear-gradient(to left, #0A246A, #A6CAF0); color: #FFFFFF; font-family: Tahoma, sans-serif; font-size: 13px; font-weight: 700;">
+      <h1 style="margin: 0; font-size: 13px;">نقطة بيع — الكاشير 1 — الوردية 312 — سارة حسن</h1>
+      <span aria-hidden="true" style="width: 18px; height: 16px; background: #D4D0C8; border: 1px solid #404040; border-top-color: #FFFFFF; border-right-color: #FFFFFF;"></span>
     </div>
-  </header>
-  <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 20px; align-items: stretch;">
-    <section aria-label="الفاتورة الجارية" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
-      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6573;">الباركود أو اسم المادة
-        <input value="" placeholder="امسح الباركود…" style="height: 48px; padding: 0 12px; border: 2px solid #0F5C63; border-radius: 6px; background: #FFFFFF; color: #1C2430; font: inherit; font-size: 16px;">
-      </label>
-      <div style="flex: 1 1 auto; overflow-y: auto; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px;">
-        <sc-for list="{{cart}}" as="c" hint-placeholder-count="5">
-          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #EEEAE0; font-variant-numeric: tabular-nums;">
-            <div style="flex: 1 1 auto; display: flex; flex-direction: column;">
-              <span style="font-weight: 500;">{{c.item}}</span>
-              <span style="font-size: 12px; color: #5B6573;">{{c.qty}} × {{c.price}}</span>
-            </div>
-            <strong>{{c.value}}</strong>
-          </div>
-        </sc-for>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #FFFFFF; border: 1px solid #D9D4C7; border-radius: 8px; font-variant-numeric: tabular-nums;">
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">المجموع (6 مواد)</span><strong>34,750</strong></div>
-        <div style="display: flex; justify-content: space-between;"><span style="color: #5B6573;">الحسم</span><strong>0</strong></div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid #EEEAE0;"><span style="font-weight: 600;">الصافي</span><strong style="font-size: 30px; color: #0F5C63;">34,750 د.ع</strong></div>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
-        <button type="button" style="min-height: 56px; border: 0; border-radius: 6px; background: #0F5C63; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600;">نقدي F5</button>
-        <button type="button" style="min-height: 56px; border: 1px solid #0F5C63; border-radius: 6px; background: #FFFFFF; color: #0F5C63; font: inherit; font-size: 15px; font-weight: 600;">بطاقة</button>
-        <button type="button" style="min-height: 56px; border: 1px solid #0F5C63; border-radius: 6px; background: #FFFFFF; color: #0F5C63; font: inherit; font-size: 15px; font-weight: 600;">دفع مقسّم</button>
-        <button type="button" style="min-height: 48px; border: 1px solid #C8C2B4; border-radius: 6px; background: #FFFFFF; color: #1C2430; font: inherit;">تعليق</button>
-        <button type="button" style="min-height: 48px; border: 1px solid #C8C2B4; border-radius: 6px; background: #FFFFFF; color: #1C2430; font: inherit;">مردود</button>
-        <button type="button" style="min-height: 48px; border: 1px solid #C8C2B4; border-radius: 6px; background: #FFFFFF; color: #1C2430; font: inherit;">آجل على حساب</button>
-      </div>
-    </section>
-    <section aria-label="المواد" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
-      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-        <sc-for list="{{cats}}" as="g" hint-placeholder-count="7">
-          <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid {{g.border}}; border-radius: 22px; background: {{g.bg}}; color: {{g.fg}}; font: inherit; font-weight: 500;">{{g.name}}</button>
-        </sc-for>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;">
-        <sc-for list="{{items}}" as="i" hint-placeholder-count="16">
-          <button type="button" style="min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 6px; padding: 12px; border: 1px solid #D9D4C7; border-radius: 8px; background: #FFFFFF; color: #1C2430; font: inherit; text-align: right;">
-            <span style="font-weight: 500;">{{i.name}}</span>
-            <strong style="color: #0F5C63; font-variant-numeric: tabular-nums;">{{i.price}}</strong>
-          </button>
-        </sc-for>
-      </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: auto; font-size: 12px; color: #5B6573;">
-        <span>شاشة الزبون: متصلة</span><span>درج النقود: جاهز</span><span>الطابعة: 80مم جاهزة</span><span>الميزان: باركود يبدأ بـ 22</span>
-      </div>
-    </section>
+    <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 12px; align-items: stretch;">
+      <section aria-label="الفاتورة الجارية" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px;">
+        <label style="display: flex; align-items: center; gap: 8px; color: #B00000; font-weight: 700; font-size: 16px;">الباركود
+          <input value="" placeholder="امسح الباركود او اكتب اسم المادة" style="flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 8px; border: 2px inset #FFFFFF; background: #FFFF80; color: #000080; font: inherit; font-size: 17px; font-weight: 700;">
+        </label>
+        <div style="flex: 1 1 auto; overflow-y: auto; background: #FFFFFF; border: 2px inset #FFFFFF;">
+          <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px;">
+            <thead>
+              <tr style="background: #D4D0C8; text-align: right;">
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080;">اسم المادة</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080;">الكمية</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080;">السعر</th>
+                <th style="padding: 3px 6px; border: 1px solid #C0C0C0; color: #000080;">القيمة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{cart}}" as="c" hint-placeholder-count="6">
+                <tr>
+                  <td style="padding: 4px 6px; border: 1px solid #C0C0C0; color: #000080; font-weight: 600;">{{c.item}}</td>
+                  <td style="padding: 4px 6px; border: 1px solid #C0C0C0;">{{c.qty}}</td>
+                  <td style="padding: 4px 6px; border: 1px solid #C0C0C0;">{{c.price}}</td>
+                  <td style="padding: 4px 6px; border: 1px solid #C0C0C0; font-weight: 700;">{{c.value}}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: #000000; border: 2px inset #FFFFFF;">
+          <span style="color: #68FF68; font-family: Tahoma, sans-serif; font-size: 16px; font-weight: 700;">الصافي</span>
+          <strong style="color: #68FF68; font-family: 'Courier New', monospace; font-size: 40px; direction: ltr;">34,750</strong>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
+          <sc-for list="{{pay}}" as="p" hint-placeholder-count="6">
+            <button type="button" style="min-height: 52px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 2px 2px 0 #B5B5B5; color: #0000FF; font: inherit; font-size: 16px; font-weight: 700;">{{p.label}}</button>
+          </sc-for>
+        </div>
+      </section>
+      <section aria-label="المواد" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+          <sc-for list="{{cats}}" as="g" hint-placeholder-count="7">
+            <button type="button" style="min-height: 44px; padding: 0 14px; background: {{g.bg}}; border: 1px solid #8080C0; box-shadow: 1px 1px 0 #B5B5B5; color: {{g.fg}}; font: inherit; font-weight: 700;">{{g.name}}</button>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;">
+          <sc-for list="{{items}}" as="i" hint-placeholder-count="16">
+            <button type="button" style="min-height: 84px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 6px; background: linear-gradient(#F4F4F4, #E4E4E4); border: 1px solid #8080C0; box-shadow: 2px 2px 0 #B5B5B5; color: #0000FF; font: inherit; text-align: center;">
+              <span style="font-weight: 700;">{{i.name}}</span>
+              <span style="color: #B00000; font-weight: 700; font-variant-numeric: tabular-nums;">{{i.price}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+    <footer style="display: flex; flex-wrap: wrap; gap: 0; background: #D4D0C8; border-top: 1px solid #FFFFFF; font-family: Tahoma, sans-serif; font-size: 12px;">
+      <span style="padding: 3px 10px; border: 1px solid #808080; border-left-color: #FFFFFF;">شاشة الزبون COM1: متصلة</span>
+      <span style="padding: 3px 10px; border: 1px solid #808080; border-left-color: #FFFFFF;">صندوق النقد COM2: جاهز</span>
+      <span style="padding: 3px 10px; border: 1px solid #808080; border-left-color: #FFFFFF;">طابعة الفواتير: 80مم</span>
+      <span style="padding: 3px 10px; border: 1px solid #808080; border-left-color: #FFFFFF;">باركود الميزان: 22 + 5 خانات مادة + 5 خانات وزن</span>
+    </footer>
   </div>
 </div>
 </x-dc>
@@ -83,14 +91,13 @@ class Component extends DCLogic {
       cart: [
         { item: 'حليب كامل الدسم 1 لتر', qty: 2, price: '1,750', value: '3,500' },
         { item: 'خبز صمون (كيس)', qty: 1, price: '1,000', value: '1,000' },
-        { item: 'طماطم — وزن 1.250 كغ', qty: '1.25', price: '1,000', value: '1,250' },
+        { item: 'طماطم (وزن)', qty: '1.250', price: '1,000', value: '1,250' },
         { item: 'رز بسمتي 5 كغ', qty: 1, price: '16,000', value: '16,000' },
         { item: 'زيت زهرة الشمس 1.8 لتر', qty: 1, price: '5,500', value: '5,500' },
         { item: 'مسحوق غسيل 3 كغ', qty: 1, price: '7,500', value: '7,500' }
       ],
-      cats: cats.map(function (n, i) {
-        return i === 0 ? { name: n, bg: '#0F5C63', fg: '#FFFFFF', border: '#0F5C63' } : { name: n, bg: '#FFFFFF', fg: '#1C2430', border: '#C8C2B4' };
-      }),
+      pay: [{ label: 'F5 نقدي' }, { label: 'بطاقة دفع' }, { label: 'دفع مقسم' }, { label: 'تعليق الفاتورة' }, { label: 'مردود بيع' }, { label: 'آجل على حساب' }],
+      cats: cats.map(function (n, i) { return i === 0 ? { name: n, bg: '#435FBC', fg: '#FFFFFF' } : { name: n, bg: '#F4F4F4', fg: '#0000FF' }; }),
       items: [
         { name: 'حليب 1 لتر', price: '1,750' }, { name: 'لبن 500 غ', price: '1,250' },
         { name: 'جبن أبيض', price: '4,000' }, { name: 'خبز صمون', price: '1,000' },
