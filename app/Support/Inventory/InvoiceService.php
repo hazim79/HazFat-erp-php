@@ -60,8 +60,20 @@ final class InvoiceService
             foreach (InvoiceLine::where('invoice_id', $invoice->id)->get() as $old) {
                 $old->delete();
             }
+            $childNo = count($rows);
             foreach (self::spreadValues($kind, $type, $invoice, $rows) as $i => $row) {
-                InvoiceLine::create($row + ['invoice_id' => $invoice->id, 'line_no' => $i + 1]);
+                $composite = $row['_composite'];
+                unset($row['_composite']);
+                $parent = InvoiceLine::create($row + ['invoice_id' => $invoice->id, 'line_no' => $i + 1]);
+                // المادة المجمّعة/الوجبة: تُخرج مكوّناتها الأصلية من المستودع بكمياتها
+                if ($composite && in_array($kind, Invoice::STOCK_KINDS, true)) {
+                    foreach (self::explode((int) $row['item_id'], (float) $row['qty_base']) as $child) {
+                        InvoiceLine::create($child + [
+                            'invoice_id' => $invoice->id, 'parent_line_id' => $parent->id, 'line_no' => ++$childNo,
+                            'store_id' => $row['store_id'], 'price' => 0, 'value' => 0, 'net_value_local' => 0,
+                        ]);
+                    }
+                }
             }
 
             $from = $oldDate && $oldDate < $invoice->date->toDateString() ? $oldDate : $invoice->date->toDateString();
@@ -105,6 +117,38 @@ final class InvoiceService
         return ((int) $q->max('serial_no')) + 1;
     }
 
+    /** الأنواع التي تقبل المادة المجمّعة والوجبة: البيع ومردوده، والعروض والطلبيات، ومذكرة الإخراج. */
+    public const COMPOSITE_KINDS = [Invoice::SALE, Invoice::SALE_RETURN, Invoice::SALE_QUOTE, Invoice::SALE_ORDER, Invoice::ISSUE_NOTE];
+
+    /**
+     * يفكك المادة المجمّعة إلى موادها الأصلية (بالتكرار إن كان المكوّن مجمّعاً).
+     *
+     * @return list<array{item_id:int, unit_no:int, factor:float, qty:float, qty_base:float}>
+     */
+    public static function explode(int $itemId, float $qtyBase, int $depth = 0): array
+    {
+        if ($depth > 5) {
+            throw new InvalidArgumentException('مكوّنات المادة المجمّعة متداخلة أكثر من اللازم (أو تحتوي نفسها).');
+        }
+        $out = [];
+        foreach (Item::with('components')->findOrFail($itemId)->components as $c) {
+            $component = Item::with(['type', 'units'])->find($c->component_item_id);
+            if (! $component) {
+                continue;
+            }
+            $factor = (float) ($component->units->firstWhere('unit_no', $c->unit_no)?->factor ?? 1);
+            $qty = round($qtyBase * (float) $c->qty, 4);
+            if ($component->isComposite()) {
+                $out = array_merge($out, self::explode($component->id, $qty * $factor, $depth + 1));
+            } else {
+                $out[] = ['item_id' => $component->id, 'unit_no' => (int) $c->unit_no, 'factor' => $factor,
+                    'qty' => $qty, 'qty_base' => round($qty * $factor, 4)];
+            }
+        }
+
+        return $out;
+    }
+
     /** يكمل أسطر الفاتورة: عامل الوحدة، الكمية الأساسية، القيمة، الضريبة. */
     private static function prepareLines(int $kind, array $header, array $lines): array
     {
@@ -126,6 +170,14 @@ final class InvoiceService
             $qty = round((float) ($line['qty'] ?? 0), 4);
             if ($qty <= 0) {
                 throw new InvalidArgumentException("السطر {$n}: الكمية يجب أن تكون أكبر من صفر.");
+            }
+            if ($item->isComposite()) {
+                if (! in_array($kind, self::COMPOSITE_KINDS, true)) {
+                    throw new InvalidArgumentException("السطر {$n}: المادة المجمّعة {$item->name} لا تُشترى ولا تُدخل؛ أدخل مكوّناتها الأصلية.");
+                }
+                if (! $item->components()->exists()) {
+                    throw new InvalidArgumentException("السطر {$n}: عرّف مكوّنات المادة {$item->name} في بطاقتها أولاً.");
+                }
             }
             $direction = $kind === Invoice::MANUFACTURING ? (int) ($line['direction'] ?? 0) : null;
             $isBonus = (bool) ($line['is_bonus'] ?? false);
@@ -149,6 +201,7 @@ final class InvoiceService
                 'expiry_date' => ($line['expiry_date'] ?? null) ?: null, 'serial_number' => ($line['serial_number'] ?? null) ?: null,
                 'is_bonus' => $isBonus, 'notes' => ($line['notes'] ?? null) ?: null,
                 '_service' => ! ($item->type?->tracksStock() ?? true),
+                '_composite' => $item->isComposite(),
             ];
         }
         if (! $rows) {
@@ -244,7 +297,17 @@ final class InvoiceService
     {
         $outgoing = in_array($kind, [Invoice::SALE, Invoice::PURCHASE_RETURN, Invoice::ISSUE_NOTE, Invoice::TRANSFER], true);
         if ($outgoing && $type->hasOption('block_sale_without_stock')) {
+            $checks = [];
             foreach ($rows as $row) {
+                if ($row['_composite']) {
+                    foreach (self::explode((int) $row['item_id'], (float) $row['qty_base']) as $child) {
+                        $checks[] = ['item_id' => $child['item_id'], 'store_id' => $row['store_id'], '_service' => false];
+                    }
+                } else {
+                    $checks[] = $row;
+                }
+            }
+            foreach ($checks as $row) {
                 if ($row['_service']) {
                     continue;
                 }

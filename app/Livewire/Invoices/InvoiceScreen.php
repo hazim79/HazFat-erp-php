@@ -18,6 +18,7 @@ use App\Models\Company\Recipe;
 use App\Models\Company\Setting;
 use App\Models\Company\Store;
 use App\Support\Inventory\InvoiceService;
+use App\Support\Inventory\PriceProposals;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -35,6 +36,15 @@ class InvoiceScreen extends CardComponent
     public string $recipeId = '';
 
     public string $recipeMultiplier = '1';
+
+    /** أسعار البيع المقترحة بعد تغيّر الكلفة، بانتظار موافقة المستخدم. */
+    public array $priceProposals = [];
+
+    /** @var array<int, string> مفاتيح الأسعار التي وافق عليها المستخدم */
+    public array $approvedPrices = [];
+
+    /** لقطة الكلفة قبل الحفظ (داخل الطلب نفسه). */
+    private array $costSnapshot = [];
 
     public function mount(?int $type = null, ?int $id = null): void
     {
@@ -160,7 +170,7 @@ class InvoiceScreen extends CardComponent
     protected function afterLoad(CompanyModel $record): void
     {
         /** @var Invoice $record */
-        $this->lines = $record->lines()->get()->map(fn ($l) => [
+        $this->lines = $record->lines()->whereNull('parent_line_id')->get()->map(fn ($l) => [
             'item' => (string) $l->item_id, 'item_id' => $l->item_id, 'unit_no' => $l->unit_no, 'qty' => (float) $l->qty,
             'price' => (float) $l->price, 'line_discount' => (float) $l->line_discount ?: '', 'notes' => (string) $l->notes,
             'direction' => (int) ($l->direction ?? 0), 'is_bonus' => $l->is_bonus,
@@ -309,13 +319,49 @@ class InvoiceScreen extends CardComponent
         }
         $data['time'] = $record->time ?? now()->format('H:i:s');
 
+        $ids = array_column($rows, 'item_id');
+        if ($record->exists) {
+            $ids = array_merge($ids, \App\Models\Company\InvoiceLine::where('invoice_id', $record->id)->pluck('item_id')->all());
+        }
+        $this->costSnapshot = PriceProposals::snapshot($ids);
+
         InvoiceService::save($record, $this->design(), $data, $rows);
     }
 
     protected function destroy(CompanyModel $record): void
     {
         /** @var Invoice $record */
+        $this->costSnapshot = PriceProposals::snapshot($record->lines()->pluck('item_id')->all());
         InvoiceService::delete($record);
+        $this->proposePrices();
+    }
+
+    protected function afterSave(CompanyModel $record): void
+    {
+        $this->proposePrices();
+    }
+
+    /** بعد تغيّر الكلفة تُعرض أسعار البيع المقترحة على المستخدم ليوافق عليها أو يرفضها. */
+    private function proposePrices(): void
+    {
+        $this->priceProposals = $this->costSnapshot ? PriceProposals::build($this->costSnapshot) : [];
+        $this->approvedPrices = array_column($this->priceProposals, 'key');
+    }
+
+    public function approvePrices(): void
+    {
+        $chosen = array_values(array_filter($this->priceProposals, fn ($r) => in_array($r['key'], $this->approvedPrices, true)));
+        $n = PriceProposals::apply($chosen);
+        $this->priceProposals = [];
+        $this->approvedPrices = [];
+        $this->message = "تم اعتماد {$n} سعر بيع جديد.";
+    }
+
+    public function dismissPrices(): void
+    {
+        $this->priceProposals = [];
+        $this->approvedPrices = [];
+        $this->message = 'بقيت أسعار البيع كما هي.';
     }
 
     protected function savedLabel(CompanyModel $record): string

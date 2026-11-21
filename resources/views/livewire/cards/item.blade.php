@@ -15,7 +15,7 @@
                 </select>
             </label>
             <label class="hz-field"><span>{{ lbl('item.item_type_id') }}</span>
-                <select wire:model="form.item_type_id">@foreach ($types as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select>
+                <select wire:model.live="form.item_type_id">@foreach ($types as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select>
             </label>
             <label class="hz-field"><span>{{ lbl('item.code') }}</span><input type="text" wire:model="form.code"></label>
             <label class="hz-field"><span>{{ lbl('item.name_en') }}</span><input type="text" wire:model="form.name_en" style="direction: ltr;"></label>
@@ -26,7 +26,7 @@
 
     <div class="hz-group">
         <div role="tablist" aria-label="أقسام البطاقة" style="display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid #D0D4DA; margin-bottom: 10px;">
-            @foreach (['units' => 'الوحدات والأسعار', 'pricing' => 'التسعير', 'stock' => 'المخزون', 'bonus' => 'المواد الاضافية', 'tags' => 'الشروحات', 'accounts' => 'الحسابات'] as $key => $name)
+            @foreach (['units' => 'الوحدات والأسعار'] + ($isComposite ? ['components' => 'المكوّنات والكلفة'] : []) + ['pricing' => 'التسعير', 'stock' => 'المخزون', 'bonus' => 'المواد الاضافية', 'tags' => 'الشروحات', 'accounts' => 'الحسابات'] as $key => $name)
                 <button type="button" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" wire:click="$set('tab', '{{ $key }}')"
                         style="min-height: 32px; padding: 0 14px; border: 1px solid {{ $tab === $key ? '#D0D4DA' : 'transparent' }}; border-bottom: 0; background: {{ $tab === $key ? '#FFFFFF' : '#F0F0F0' }}; font-weight: {{ $tab === $key ? 700 : 400 }}; cursor: pointer;">{{ $name }}</button>
             @endforeach
@@ -118,6 +118,43 @@
                     @foreach ($similar as $g){{ $g->name }}: {{ $g->items->pluck('name')->join('، ') }}. @endforeach</p>
             @endif
         </div>
+        @if ($isComposite)
+            <div @style(['display: none' => $tab !== 'components'])>
+                <p style="margin: 0 0 8px; font-size: 13px;">مكوّنات الوحدة الأساسية من هذه المادة بموادها الأصلية وكمياتها. عند البيع تخرج المكوّنات من المستودع، وكلفة المادة مجموع كلفة مكوّناتها.</p>
+                <datalist id="hz-items">@foreach ($items as $it)<option value="{{ $it->id }}">{{ $it->id }} {{ $it->name }}</option>@endforeach</datalist>
+                <table class="hz-table">
+                    <thead><tr><th class="start">المادة الأصلية</th><th>الوحدة</th><th>الكمية</th><th>كلفة الوحدة</th><th>الكلفة</th><th></th></tr></thead>
+                    <tbody>
+                        @forelse ($components as $i => $c)
+                            @php
+                                $cid = (int) ($c['component_item_id'] ?: 0);
+                                $unit = ($componentUnits[$cid] ?? collect())->firstWhere('unit_no', (int) ($c['unit_no'] ?: 1));
+                                $unitCost = (float) ($componentCosts[$cid] ?? 0) * (float) ($unit?->factor ?? 1);
+                            @endphp
+                            <tr wire:key="comp-{{ $i }}">
+                                <td class="start" style="min-width: 260px;">
+                                    <span class="hz-acc">
+                                        <input class="hz-cell" type="text" list="hz-items" wire:model.live.blur="components.{{ $i }}.component_item_id" aria-label="المادة الأصلية {{ $i + 1 }}">
+                                        <span class="hz-acc-name">{{ $cid ? ($items->firstWhere('id', $cid)?->name ?? 'غير موجودة') : '' }}</span>
+                                    </span>
+                                </td>
+                                <td><select class="hz-cell" wire:model.live="components.{{ $i }}.unit_no" aria-label="الوحدة {{ $i + 1 }}">@foreach (($componentUnits[$cid] ?? collect()) as $u)<option value="{{ $u->unit_no }}">{{ $u->name }}</option>@endforeach</select></td>
+                                <td><input class="hz-cell" type="number" step="any" min="0" wire:model.live.blur="components.{{ $i }}.qty" aria-label="الكمية {{ $i + 1 }}"></td>
+                                <td>{{ \App\Support\Format::money($unitCost, 2) }}</td>
+                                <td>{{ \App\Support\Format::money($unitCost * (float) ($c['qty'] ?: 0), 2) }}</td>
+                                <td><button type="button" class="hz-btn" wire:click="removeComponent({{ $i }})">حذف</button></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6">لا مكوّنات بعد.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                <div class="hz-totals">
+                    <button type="button" class="hz-btn" wire:click="addComponent" style="margin-inline-end: auto;">إضافة مكوّن</button>
+                    <span>الكلفة الحقيقية للوحدة: <strong>{{ \App\Support\Format::money($componentsCost, 2) }}</strong></span>
+                </div>
+            </div>
+        @endif
         <div @style(['display: none' => $tab !== 'bonus'])>
             <table class="hz-table">
                 <thead><tr><th class="start">{{ lbl('item.bonus_item') }}</th><th>{{ lbl('item.bonus_min') }}</th><th>{{ lbl('item.bonus_qty') }}</th><th>مجانية</th><th></th></tr></thead>

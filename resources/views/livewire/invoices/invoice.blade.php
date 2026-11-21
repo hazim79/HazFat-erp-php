@@ -9,6 +9,36 @@
     <x-accounts-datalist :names="$accountNames" />
     <datalist id="hz-items">@foreach ($itemNames as $id => $name)<option value="{{ $id }}">{{ $id }} {{ $name }}</option>@endforeach</datalist>
 
+    @if ($priceProposals)
+        <div class="hz-group" role="region" aria-labelledby="price-proposals-title" style="border-color: #E0B000; background: #FFFBEA;">
+            <h2 id="price-proposals-title">تغيّرت كلفة مواد في هذه الحركة: هل تعتمد أسعار البيع الجديدة؟</h2>
+            <p style="margin: 0 0 8px; font-size: 13px;">لن يتغير أي سعر إلا ما تختاره هنا. يمكنك تعديل السعر المقترح قبل الاعتماد.</p>
+            <div class="hz-table-wrap">
+                <table class="hz-table">
+                    <thead><tr><th>اعتماد</th><th class="start">المادة</th><th>الوحدة</th><th>السعر</th><th>الكلفة السابقة</th><th>الكلفة الجديدة</th><th>السعر الحالي</th><th>السعر المقترح</th></tr></thead>
+                    <tbody>
+                        @foreach ($priceProposals as $i => $p)
+                            <tr wire:key="pp-{{ $p['key'] }}">
+                                <td><input type="checkbox" value="{{ $p['key'] }}" wire:model="approvedPrices" aria-label="اعتماد سعر {{ $p['item_name'] }} {{ $p['level_name'] }}"></td>
+                                <td class="start">{{ $p['item_id'] }} {{ $p['item_name'] }}</td>
+                                <td>{{ $p['unit_name'] }}</td>
+                                <td>{{ $p['level_name'] }}</td>
+                                <td>{{ \App\Support\Format::money($p['old_cost']) }}</td>
+                                <td>{{ \App\Support\Format::money($p['new_cost']) }}</td>
+                                <td>{{ \App\Support\Format::money($p['old_price']) }}</td>
+                                <td><input class="hz-cell" type="number" step="any" min="0" wire:model="priceProposals.{{ $i }}.new_price" aria-label="السعر المقترح {{ $p['item_name'] }} {{ $p['level_name'] }}" style="max-width: 130px;"></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button type="button" class="hz-btn primary" wire:click="approvePrices">اعتماد الأسعار المختارة</button>
+                <button type="button" class="hz-btn" wire:click="dismissPrices">إبقاء الأسعار الحالية</button>
+            </div>
+        </div>
+    @endif
+
     <div class="hz-group">
         <div class="hz-fields" style="--cols: 4;">
             <label class="hz-field"><span>نوع الفاتورة</span>

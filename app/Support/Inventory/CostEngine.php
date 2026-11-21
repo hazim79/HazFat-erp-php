@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\DB;
  * قواعد الكلفة:
  * - الشراء وأول المدة ومذكرة الإدخال: تدخل بكلفتها (قيمة البند بعد الحسم والنفقات ÷ الكمية) فيتغير الوسطي.
  * - ناتج التصنيع: يدخل بكلفة المكوّنات + المصاريف موزعةً على الكميات الناتجة.
- * - البيع ومردود الشراء والإخراج والمكوّنات: تخرج بالوسطي، ومردود البيع يدخل بالوسطي.
+ * - مردود الشراء: يخرج بسعر المردود (قيمته بعد الحسم ÷ الكمية) فيتغير الوسطي.
+ * - البيع والإخراج والمكوّنات: تخرج بالوسطي، ومردود البيع يدخل بالوسطي.
+ * - المادة المجمّعة والوجبة: لا رصيد لها؛ تخرج مكوّناتها (أسطر تابعة) وكلفتها مجموع كلفة المكوّنات.
  * - المناقلة: تنقل الرصيد بين المستودعين بالوسطي ولا تغيّر الرصيد الكلي.
  */
 final class CostEngine
@@ -92,6 +94,9 @@ final class CostEngine
             } elseif (in_array($kind, [Invoice::PURCHASE, Invoice::OPENING, Invoice::RECEIPT_NOTE], true)) {
                 $cost = $qty > 0 ? (float) $r->net_value_local / $qty : 0;
                 $s = $this->receive($s, $qty, $cost);
+            } elseif ($kind === Invoice::PURCHASE_RETURN) {
+                $cost = $qty > 0 ? (float) $r->net_value_local / $qty : $s['avg'];
+                $s = $this->issueAt($s, $qty, $cost);
             } elseif ($kind === Invoice::SALE_RETURN) {
                 $s['qty'] += $qty;
             } else {
@@ -108,6 +113,44 @@ final class CostEngine
         }
 
         $this->updateItems(array_keys($touched), $fromDate, $order);
+        self::rollUpComposites($fromDate);
+    }
+
+    /**
+     * كلفة سطر المادة المجمّعة = مجموع كلفة أسطر مكوّناتها، ووسطي بطاقتها = كلفة مكوّناتها الحالية
+     * (فيُبنى عليه سعر البيع).
+     */
+    private static function rollUpComposites(string $fromDate): void
+    {
+        $db = DB::connection(CompanyDatabase::CONNECTION);
+        $db->update('UPDATE invoice_lines p
+            JOIN invoices i ON i.id = p.invoice_id
+            JOIN (SELECT parent_line_id, SUM(cost_price * qty_base) AS c FROM invoice_lines WHERE parent_line_id IS NOT NULL GROUP BY parent_line_id) x
+              ON x.parent_line_id = p.id
+            SET p.cost_price = IF(p.qty_base > 0, ROUND(x.c / p.qty_base, 4), 0)
+            WHERE i.date >= ?', [$fromDate]);
+
+        $composites = \App\Models\Company\Item::query()
+            ->whereIn('item_type_id', fn ($q) => $q->select('id')->from('item_types')->whereIn('behavior', ['kit', 'meal']))
+            ->whereIn('id', fn ($q) => $q->select('item_id')->from('item_components'))
+            ->get();
+        foreach ($composites as $item) {
+            $cost = $item->componentCost();
+            if (abs((float) $item->avg_cost - $cost) > 0.00005) {
+                $db->table('items')->where('id', $item->id)->update(['avg_cost' => $cost]);
+            }
+        }
+    }
+
+    /** إخراج بسعر محدد (مردود الشراء): وسطي جديد = (الرصيد × الوسطي − الكمية × السعر) ÷ الرصيد الجديد. */
+    private function issueAt(array $s, float $qty, float $cost): array
+    {
+        $newQty = $s['qty'] - $qty;
+        if ($s['qty'] <= 0 || $newQty <= 0.00005) {
+            return ['qty' => $newQty, 'avg' => $s['avg']];
+        }
+
+        return ['qty' => $newQty, 'avg' => max(0, ($s['qty'] * $s['avg'] - $qty * $cost) / $newQty)];
     }
 
     /** المواد التي لها رصيد (المخزنية والأولية)؛ الخدمية لا تدخل المستودع. */

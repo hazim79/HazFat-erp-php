@@ -74,6 +74,44 @@ class Item extends CompanyModel
         return $this->belongsToMany(SimilarGroup::class, 'similar_group_items');
     }
 
+    /** مكوّنات المادة المجمّعة أو الوجبة. */
+    public function components(): HasMany
+    {
+        return $this->hasMany(ItemComponent::class)->orderBy('line_no');
+    }
+
+    /** المادة المجمّعة والوجبة تُفكَّك إلى مكوّناتها عند البيع. */
+    public function isComposite(): bool
+    {
+        return in_array($this->type?->behavior, ['kit', 'meal'], true);
+    }
+
+    /**
+     * الكلفة الحقيقية للوحدة الأساسية من المادة المجمّعة = مجموع (وسطي كلفة المكوّن × عامل وحدته × الكمية)،
+     * وتُحسب بالتكرار إن كان المكوّن نفسه مجمّعاً.
+     *
+     * @param  array<int, array{component_item_id:int|string, unit_no:int|string, qty:float|string}>|null  $components
+     */
+    public function componentCost(?array $components = null, int $depth = 0): float
+    {
+        if ($depth > 5) {
+            return 0.0;
+        }
+        $components ??= $this->components()->get(['component_item_id', 'unit_no', 'qty'])->toArray();
+        $total = 0.0;
+        foreach ($components as $c) {
+            $item = static::with(['type', 'units'])->find((int) $c['component_item_id']);
+            if (! $item) {
+                continue;
+            }
+            $factor = (float) ($item->units->firstWhere('unit_no', (int) ($c['unit_no'] ?: 1))?->factor ?? 1);
+            $unitCost = $item->isComposite() ? $item->componentCost(null, $depth + 1) : (float) $item->avg_cost;
+            $total += $unitCost * $factor * (float) $c['qty'];
+        }
+
+        return round($total, 4);
+    }
+
     public function price(int $unitNo, int $level): float
     {
         return (float) ($this->prices->where('unit_no', $unitNo)->firstWhere('level', $level)?->price ?? 0);
@@ -102,6 +140,9 @@ class Item extends CompanyModel
         $qty = (float) $this->getConnection()->table('item_stock')->where('item_id', $this->id)->sum('qty');
         if ($qty !== 0.0) {
             return 'لا يمكن حذف مادة لها رصيد في المستودعات.';
+        }
+        if (ItemComponent::where('component_item_id', $this->id)->exists()) {
+            return 'لا يمكن حذف مادة داخلة في مكوّنات مادة مجمّعة أو وجبة.';
         }
         if (InvoiceLine::where('item_id', $this->id)->exists()) {
             return 'لا يمكن حذف مادة عليها حركات (فواتير).';

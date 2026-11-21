@@ -7,6 +7,8 @@ use App\Models\Company\CompanyModel;
 use App\Models\Company\Item;
 use App\Models\Company\ItemBarcode;
 use App\Models\Company\ItemBonus;
+use App\Models\Company\ItemComponent;
+use App\Support\Inventory\InvoiceService;
 use App\Models\Company\ItemCategory;
 use App\Models\Company\ItemPrice;
 use App\Models\Company\ItemPricingRule;
@@ -38,6 +40,9 @@ class ItemCard extends CardComponent
 
     /** @var list<array{bonus_item_id:?int,min_qty:mixed,bonus_qty:mixed,is_free:bool}> */
     public array $bonuses = [];
+
+    /** @var list<array{component_item_id:mixed, unit_no:mixed, qty:mixed}> مكوّنات المادة المجمّعة أو الوجبة */
+    public array $components = [];
 
     protected function model(): string
     {
@@ -74,6 +79,7 @@ class ItemCard extends CardComponent
         $this->prices = [1 => array_fill(1, self::LEVELS, null)];
         $this->rules = array_fill(1, self::LEVELS, ['base' => 'fixed', 'percent' => 0]);
         $this->bonuses = [];
+        $this->components = [];
     }
 
     protected function toForm(CompanyModel $record): array
@@ -90,7 +96,10 @@ class ItemCard extends CardComponent
     protected function afterLoad(CompanyModel $record): void
     {
         /** @var Item $record */
-        $record->load('units', 'prices', 'pricingRules', 'barcodes', 'bonuses');
+        $record->load('units', 'prices', 'pricingRules', 'barcodes', 'bonuses', 'components');
+        $this->components = $record->components->map(fn ($c) => [
+            'component_item_id' => (string) $c->component_item_id, 'unit_no' => $c->unit_no, 'qty' => (float) $c->qty,
+        ])->values()->all();
 
         $this->units = $record->units->map(fn (ItemUnit $u) => [
             'name' => $u->name,
@@ -150,6 +159,29 @@ class ItemCard extends CardComponent
     }
 
     /** يحسب الأسعار غير الثابتة من قواعد التسعير (يحاكي "تسعير المادة" في المرجع). */
+    public function addComponent(): void
+    {
+        $this->components[] = ['component_item_id' => '', 'unit_no' => 1, 'qty' => 1];
+    }
+
+    public function removeComponent(int $index): void
+    {
+        array_splice($this->components, $index, 1);
+    }
+
+    private function isCompositeType(): bool
+    {
+        return in_array(ItemType::whereKey((int) ($this->form['item_type_id'] ?? 0))->value('behavior'), ['kit', 'meal'], true);
+    }
+
+    /** كلفة الوحدة الأساسية من المكوّنات كما هي في الشاشة (قبل الحفظ). */
+    private function componentsCost(): float
+    {
+        $rows = array_values(array_filter($this->components, fn ($c) => (int) ($c['component_item_id'] ?? 0) > 0));
+
+        return (new Item)->componentCost($rows);
+    }
+
     public function recalculate(): void
     {
         $item = new Item(array_map(fn ($v) => $v === '' ? 0 : $v, $this->form));
@@ -158,6 +190,10 @@ class ItemCard extends CardComponent
             $item->avg_cost = $stored->avg_cost;
             $item->last_cost = $stored->last_cost;
             $item->max_cost = $stored->max_cost;
+        }
+        // المادة المجمّعة/الوجبة: الكلفة الحقيقية من مكوّناتها
+        if ($this->isCompositeType()) {
+            $item->avg_cost = $item->last_cost = $item->max_cost = $this->componentsCost();
         }
 
         foreach ($this->rules as $level => $rule) {
@@ -211,6 +247,10 @@ class ItemCard extends CardComponent
             'bonuses.*.min_qty' => 'required|numeric|gt:0',
             'bonuses.*.bonus_qty' => 'required|numeric|gt:0',
             'bonuses.*.is_free' => 'boolean',
+            'components' => 'array|max:100',
+            'components.*.component_item_id' => 'required|integer|exists:company.items,id',
+            'components.*.unit_no' => 'required|integer|min:1',
+            'components.*.qty' => 'required|numeric|gt:0',
         ];
     }
 
@@ -296,6 +336,21 @@ class ItemCard extends CardComponent
         }
         $existing->each->delete();
 
+        // المكوّنات (للمادة المجمّعة والوجبة فقط)
+        ItemComponent::where('item_id', $id)->get()->each->delete();
+        if ($this->isCompositeType()) {
+            foreach (array_values($this->components) as $i => $c) {
+                if ((int) $c['component_item_id'] === (int) $id) {
+                    throw new \InvalidArgumentException('لا تكون المادة مكوّناً لنفسها.');
+                }
+                ItemComponent::create(['item_id' => $id, 'line_no' => $i + 1, 'component_item_id' => (int) $c['component_item_id'],
+                    'unit_no' => (int) ($c['unit_no'] ?: 1), 'qty' => (float) $c['qty']]);
+            }
+            InvoiceService::explode($id, 1);   // يرفض المكوّنات الدائرية
+            $record->avg_cost = $record->componentCost();
+            $record->save();
+        }
+
         // المواد الإضافية
         ItemBonus::where('item_id', $id)->get()->each->delete();
         foreach ($this->bonuses as $b) {
@@ -308,7 +363,7 @@ class ItemCard extends CardComponent
 
     protected function destroy(CompanyModel $record): void
     {
-        foreach ([ItemBarcode::class, ItemPrice::class, ItemPricingRule::class, ItemUnit::class, ItemBonus::class] as $m) {
+        foreach ([ItemBarcode::class, ItemPrice::class, ItemPricingRule::class, ItemUnit::class, ItemBonus::class, ItemComponent::class] as $m) {
             $m::where('item_id', $record->getKey())->get()->each->delete();
         }
         $record->getConnection()->table('similar_group_items')->where('item_id', $record->getKey())->delete();
@@ -331,6 +386,12 @@ class ItemCard extends CardComponent
             'priceNames' => Setting::get('price_names', ['السعر 1', 'السعر 2', 'السعر 3', 'السعر 4', 'السعر 5']),
             'tagNames' => Setting::get('item_tag_names', []),
             'bases' => ItemPricingRule::BASES,
+            'isComposite' => $this->isCompositeType(),
+            'componentsCost' => $this->isCompositeType() ? $this->componentsCost() : 0,
+            'componentUnits' => ItemUnit::whereIn('item_id', array_filter(array_map(fn ($c) => (int) $c['component_item_id'], $this->components)))
+                ->orderBy('unit_no')->get()->groupBy('item_id'),
+            'componentCosts' => Item::whereIn('id', array_filter(array_map(fn ($c) => (int) $c['component_item_id'], $this->components)))
+                ->pluck('avg_cost', 'id'),
         ]);
     }
 }

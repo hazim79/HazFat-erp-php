@@ -283,4 +283,99 @@ class InvoicesTest extends TestCase
         $this->assertTrue(Permission::where('key', 'invoice.design.5')->exists());
         $this->actingInCompany($this->admin)->get('/invoices/5')->assertOk();
     }
+
+    public function test_purchase_return_leaves_at_the_return_price(): void
+    {
+        $this->invoice(1, '2099-10-01', [['item_id' => 2, 'qty' => 10, 'price' => 100]]);
+        $this->invoice(1, '2099-10-02', [['item_id' => 2, 'qty' => 10, 'price' => 200]]);
+        $this->assertSame(150.0, (float) Item::find(2)->avg_cost);
+
+        // مردود 5 بسعر 200: (20 × 150 − 5 × 200) ÷ 15 = 133.3333
+        $return = $this->invoice(3, '2099-10-03', [['item_id' => 2, 'qty' => 5, 'price' => 200]]);
+        $this->assertEqualsWithDelta(133.3333, (float) Item::find(2)->avg_cost, 0.0001);
+        $this->assertSame(200.0, (float) InvoiceLine::where('invoice_id', $return->id)->value('cost_price'));
+        $this->assertSame(15.0, $this->stock(2));
+    }
+
+    public function test_meal_is_broken_into_its_components_on_sale(): void
+    {
+        $meal = $this->item(4, 'وجبة قرطاسية', [['وجبة', 1]], [1 => 10000]);
+        $meal->update(['item_type_id' => 4]);
+        \App\Models\Company\ItemComponent::create(['item_id' => 4, 'line_no' => 1, 'component_item_id' => 2, 'unit_no' => 1, 'qty' => 2]);
+        \App\Models\Company\ItemComponent::create(['item_id' => 4, 'line_no' => 2, 'component_item_id' => 1, 'unit_no' => 1, 'qty' => 1]);
+
+        $this->invoice(1, '2099-11-01', [['item_id' => 2, 'qty' => 20, 'price' => 300], ['item_id' => 1, 'qty' => 10, 'price' => 1000]]);
+        // كلفة الوجبة الحقيقية = 2 × 300 + 1 × 1000
+        $this->assertSame(1600.0, (float) Item::find(4)->avg_cost);
+
+        $sale = $this->invoice(0, '2099-11-02', [['item_id' => 4, 'qty' => 3, 'price' => 10000]]);
+        $this->assertSame(14.0, $this->stock(2));
+        $this->assertSame(7.0, $this->stock(1));
+        $this->assertSame(0.0, $this->stock(4));
+        $parent = InvoiceLine::where('invoice_id', $sale->id)->whereNull('parent_line_id')->first();
+        $this->assertSame(1600.0, (float) $parent->cost_price);
+        $this->assertSame(2, InvoiceLine::where('parent_line_id', $parent->id)->count());
+        $this->assertSame(30000.0, $this->balance(1611));
+        $this->assertSame(-30000.0, $this->balance(4511));
+
+        // تغيّر كلفة مكوّن يغيّر كلفة الوجبة وكلفة سطرها
+        InvoiceService::save(Invoice::where('kind', 1)->first(), InvoiceType::find(1), ['kind' => 1, 'date' => '2099-11-01',
+            'account_id' => 2611, 'pay_type' => 1, 'cash_account_id' => 181, 'store_id' => 1],
+            [['item_id' => 2, 'qty' => 20, 'price' => 500], ['item_id' => 1, 'qty' => 10, 'price' => 1000]]);
+        $this->assertSame(2000.0, (float) Item::find(4)->avg_cost);
+        $this->assertSame(2000.0, (float) $parent->fresh()->cost_price);
+
+        $this->expectExceptionMessage('لا تُشترى');
+        $this->invoice(1, '2099-11-03', [['item_id' => 4, 'qty' => 1, 'price' => 100]]);
+    }
+
+    public function test_selling_prices_change_only_after_the_user_approves(): void
+    {
+        \App\Models\Company\ItemPricingRule::create(['item_id' => 2, 'level' => 2, 'base' => 'avg_cost', 'percent' => 50]);
+        $this->invoice(1, '2099-12-01', [['item_id' => 2, 'qty' => 10, 'price' => 100]]);
+
+        $screen = Livewire::actingAs($this->admin)->test(InvoiceScreen::class, ['type' => 1])
+            ->set('form.kind', 1)
+            ->set('form.date', '2099-12-02')
+            ->set('form.account_id', 2611)
+            ->set('form.pay_type', 1)
+            ->set('lines.0.item', '2')
+            ->set('lines.0.qty', 10)
+            ->set('lines.0.price', 300)
+            ->call('save')
+            ->assertSet('error', null);
+
+        // الوسطي من 100 إلى 200: السعر الثابت 500 يُقترح 1000، وسعر القاعدة (الوسطي + 50%) 300
+        $proposals = collect($screen->get('priceProposals'))->keyBy('key');
+        $this->assertSame(1000.0, $proposals['2-1-1']['new_price']);
+        $this->assertSame(300.0, $proposals['2-1-2']['new_price']);
+        $this->assertSame(500.0, Item::with('prices')->find(2)->price(1, 1));
+
+        // يوافق على سعر الجملة فقط
+        $screen->set('approvedPrices', ['2-1-1'])->call('approvePrices')->assertSet('message', 'تم اعتماد 1 سعر بيع جديد.');
+        $item = Item::with('prices')->find(2);
+        $this->assertSame(1000.0, $item->price(1, 1));
+        $this->assertSame(0.0, $item->price(1, 2));
+    }
+
+    public function test_item_card_saves_meal_components_and_their_cost(): void
+    {
+        $this->invoice(1, '2099-12-10', [['item_id' => 2, 'qty' => 10, 'price' => 250]]);
+
+        Livewire::actingAs($this->admin)->test(\App\Livewire\Cards\ItemCard::class)
+            ->call('newRecord')
+            ->set('form.name', 'وجبة اختبار')
+            ->set('form.item_type_id', 4)
+            ->call('addComponent')
+            ->set('components.0.component_item_id', '2')
+            ->set('components.0.qty', 4)
+            ->assertSee('1\'000.00')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('error', null);
+
+        $meal = Item::where('name', 'وجبة اختبار')->first();
+        $this->assertSame(1, $meal->components()->count());
+        $this->assertSame(1000.0, (float) $meal->avg_cost);
+    }
 }
