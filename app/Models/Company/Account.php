@@ -42,6 +42,9 @@ class Account extends CompanyModel
         if ($this->children()->exists()) {
             return 'لا يمكن حذف حساب له حسابات فرعية.';
         }
+        if (JournalLine::where('account_id', $this->id)->exists()) {
+            return 'لا يمكن حذف حساب عليه حركات (قيود).';
+        }
         if ((float) $this->balance !== 0.0) {
             return 'لا يمكن حذف حساب رصيده غير صفري.';
         }

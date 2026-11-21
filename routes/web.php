@@ -2,6 +2,7 @@
 
 use App\Livewire\Auth\Login;
 use App\Livewire\Cards;
+use App\Livewire\Entries;
 use App\Livewire\Auth\Setup;
 use App\Livewire\Home;
 use App\Livewire\Settings\BackupScreen;
@@ -51,5 +52,22 @@ Route::middleware(['auth', 'company'])->group(function () {
         Route::livewire('/currencies/{id?}', Cards\CurrencyCard::class)->middleware('perm:card.currency')->name('currency');
         Route::livewire('/areas/{id?}', Cards\AreaCard::class)->middleware('perm:card.area')->name('area');
         Route::livewire('/archive/{id?}', Cards\ContactCard::class)->middleware('perm:report.archive')->name('contact');
+    });
+
+    // المرحلة 3: الحركات المحاسبية
+    Route::prefix('entries')->name('entries.')->group(function () {
+        Route::livewire('/receipt/{id?}', Entries\ReceiptVoucher::class)->middleware('perm:entry.receipt')->name('receipt');
+        Route::livewire('/payment/{id?}', Entries\PaymentVoucher::class)->middleware('perm:entry.payment')->name('payment');
+        Route::livewire('/order-receipt/{id?}', Entries\ReceiptOrder::class)->middleware('perm:entry.order_receipt')->name('order_receipt');
+        Route::livewire('/order-payment/{id?}', Entries\PaymentOrder::class)->middleware('perm:entry.order_payment')->name('order_payment');
+        Route::livewire('/order-spend/{id?}', Entries\SpendOrder::class)->middleware('perm:entry.order_spend')->name('order_spend');
+        Route::livewire('/simple/{id?}', Entries\SimpleEntry::class)->middleware('perm:entry.simple')->name('simple');
+        Route::livewire('/compound/{id?}', Entries\CompoundEntry::class)->middleware('perm:entry.complex')->name('compound');
+        Route::livewire('/opening/{id?}', Entries\OpeningEntry::class)->middleware('perm:entry.opening')->name('opening');
+        Route::livewire('/cash-day/{id?}', Entries\CashJournal::class)->middleware('perm:entry.cash_day')->name('cash_day');
+        Route::livewire('/compound-day/{id?}', Entries\CompoundJournal::class)->middleware('perm:entry.pro_day')->name('compound_day');
+        Route::livewire('/papers/{id?}', Entries\PaperCard::class)->middleware('perm:entry.papers')->name('papers');
+        Route::livewire('/papers-settle', Entries\PapersSettle::class)->middleware('perm:entry.papers.pay')->name('papers_settle');
+        Route::livewire('/auto-compound', Entries\AutoCompound::class)->middleware('perm:entry.auto_complex')->name('auto_compound');
     });
 });

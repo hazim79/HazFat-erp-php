@@ -119,3 +119,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .hz-fields { --cols: 1 !important; }
   .hz-shortcuts, .hz-side { max-width: none; }
 }
+
+/* شبكات إدخال القيود: حقول بلا إطار بخط سفلي كما في شاشات النظام المرجعي */
+.hz-cell { width: 100%; min-width: 70px; min-height: 26px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--hz-line); background: transparent; color: var(--hz-text); text-align: center; font: inherit; }
+.hz-cell:focus { background: var(--hz-select); outline: 0; border-bottom-color: var(--hz-label); }
+.hz-acc { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.hz-acc input { flex: 0 0 100px; width: 100px; }
+.hz-acc-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--hz-text); font-size: 13px; text-align: start; }
+.hz-acc-name.unknown { color: var(--hz-danger); }
+.hz-totals { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: flex-end; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.hz-totals strong { color: var(--hz-text); }
+.hz-totals .bad { color: var(--hz-danger); }
+.hz-words { margin-top: 8px; padding: 6px 10px; border: 1px dashed var(--hz-line); border-radius: 6px; font-size: 13px; }
+.hz-table td.row-no { width: 34px; color: var(--hz-label); }
+.hz-row-del { border: 0; background: transparent; color: var(--hz-label); cursor: pointer; font-size: 15px; }
+.hz-row-del:hover { color: var(--hz-danger); }

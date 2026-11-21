@@ -21,6 +21,7 @@ return [
         'entry.cash_day' => 'قيد يومية صندوق',
         'entry.complex' => 'سند قيد مركب',
         'entry.pro_day' => 'يومية مركبة',
+        'entry.opening' => 'قيد أرصدة بداية المدة',
         'entry.auto_complex' => 'توليد قيد آلي',
         'entry.receipt' => 'إيصالات القبض',
         'entry.payment' => 'إيصالات الدفع',
