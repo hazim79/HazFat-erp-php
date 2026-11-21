@@ -54,7 +54,7 @@
                             @else
                                 <span title="تُنفَّذ في المرحلة {{ $item['phase'] }}">
                                     {{ $item['label'] }}
-                                    <small>م{{ $item['phase'] }}</small>
+                                    <small>المرحلة {{ $item['phase'] }}</small>
                                 </span>
                             @endif
                         </li>
