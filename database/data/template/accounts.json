@@ -1,0 +1,303 @@
+[
+ {
+  "id": 1,
+  "parent_id": null,
+  "name": "الموجودات",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 11,
+  "parent_id": 1,
+  "name": "موجودات ثابتة",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 111,
+  "parent_id": 11,
+  "name": "أراضي",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 112,
+  "parent_id": 11,
+  "name": "مباني",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 113,
+  "parent_id": 11,
+  "name": "الات وتجهيزات",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 114,
+  "parent_id": 11,
+  "name": "وسائل نقل",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 116,
+  "parent_id": 11,
+  "name": "أثاث ومعدات مكاتب",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 12,
+  "parent_id": 1,
+  "name": "مشروعات تحت التنفيذ",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 13,
+  "parent_id": 1,
+  "name": "المخزون",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 131,
+  "parent_id": 13,
+  "name": "مخازن المواد",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 1311,
+  "parent_id": 131,
+  "name": "مواد أولية",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 1312,
+  "parent_id": 131,
+  "name": "مواد نصف مصنعة",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 1313,
+  "parent_id": 131,
+  "name": "مواد جاهزة للبيع",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 16,
+  "parent_id": 1,
+  "name": "مدينون",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 161,
+  "parent_id": 16,
+  "name": "زبائن",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 18,
+  "parent_id": 1,
+  "name": "أموال جاهزة",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 181,
+  "parent_id": 18,
+  "name": "صندوق",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 182,
+  "parent_id": 18,
+  "name": "مصرف",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 2,
+  "parent_id": null,
+  "name": "المطاليب",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 21,
+  "parent_id": 2,
+  "name": "رأس المال",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 23,
+  "parent_id": 2,
+  "name": "اهتلاكات",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
+  "id": 26,
+  "parent_id": 2,
+  "name": "دائنون",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 261,
+  "parent_id": 26,
+  "name": "موردون",
+  "is_group": true,
+  "final_account": 3
+ },
+ {
+  "id": 3,
+  "parent_id": null,
+  "name": "الاستخدامات",
+  "is_group": true,
+  "final_account": 4
+ },
+ {
+  "id": 31,
+  "parent_id": 3,
+  "name": "الاجور",
+  "is_group": true,
+  "final_account": 4
+ },
+ {
+  "id": 311,
+  "parent_id": 31,
+  "name": "اجور نقدية",
+  "is_group": false,
+  "final_account": 1
+ },
+ {
+  "id": 32,
+  "parent_id": 3,
+  "name": "مستلزمات سلعية",
+  "is_group": true,
+  "final_account": 1
+ },
+ {
+  "id": 33,
+  "parent_id": 3,
+  "name": "مستلزمات خدمية",
+  "is_group": true,
+  "final_account": 4
+ },
+ {
+  "id": 331,
+  "parent_id": 33,
+  "name": "صيانة خارجية",
+  "is_group": false,
+  "final_account": 2
+ },
+ {
+  "id": 337,
+  "parent_id": 33,
+  "name": "نور ومياه",
+  "is_group": false,
+  "final_account": 2
+ },
+ {
+  "id": 34,
+  "parent_id": 3,
+  "name": "صافي مشتريات بغرض البيع",
+  "is_group": true,
+  "final_account": 1
+ },
+ {
+  "id": 341,
+  "parent_id": 34,
+  "name": "اجمالي مشتريات",
+  "is_group": false,
+  "final_account": 1
+ },
+ {
+  "id": 342,
+  "parent_id": 34,
+  "name": "مردود مشتريات",
+  "is_group": false,
+  "final_account": 1
+ },
+ {
+  "id": 343,
+  "parent_id": 34,
+  "name": "حسم مشتريات",
+  "is_group": false,
+  "final_account": 1
+ },
+ {
+  "id": 35,
+  "parent_id": 3,
+  "name": "صافي مشتريات مواد أولية",
+  "is_group": true,
+  "final_account": 0
+ },
+ {
+  "id": 351,
+  "parent_id": 35,
+  "name": "اجمالي مشتريات مواد أولية",
+  "is_group": false,
+  "final_account": 0
+ },
+ {
+  "id": 352,
+  "parent_id": 35,
+  "name": "مردود مشتريات مواد أولية",
+  "is_group": false,
+  "final_account": 0
+ },
+ {
+  "id": 353,
+  "parent_id": 35,
+  "name": "مسموح مشتريات مواد أولية",
+  "is_group": false,
+  "final_account": 0
+ },
+ {
+  "id": 4,
+  "parent_id": null,
+  "name": "الموارد",
+  "is_group": true,
+  "final_account": 4
+ },
+ {
+  "id": 451,
+  "parent_id": 4,
+  "name": "صافي مبيعات",
+  "is_group": true,
+  "final_account": 1
+ },
+ {
+  "id": 4511,
+  "parent_id": 451,
+  "name": "اجمالي مبيعات",
+  "is_group": false,
+  "final_account": 1
+ },
+ {
+  "id": 4512,
+  "parent_id": 451,
+  "name": "مردود مبيعات",
+  "is_group": false,
+  "final_account": 1
+ },
+ {
+  "id": 4513,
+  "parent_id": 451,
+  "name": "حسم مبيعات",
+  "is_group": false,
+  "final_account": 1
+ }
+]
