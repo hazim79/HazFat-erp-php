@@ -11,7 +11,7 @@
 | قواعد البيانات | **قاعدة لكل شركة** كما في النظام المرجعي + قاعدة مركزية |
 | الأولوية | حسب ترتيب المراحل في الخطة |
 
-## 1. القاعدة المركزية `ref_main` (تقابل AccCompany)
+## 1. القاعدة المركزية `HazFatErp_main` (تقابل AccCompany)
 | الجدول | الحقول الأساسية | في النظام المرجعي |
 |---|---|---|
 | `companies` | id, name, fiscal_year, db_name, notes, is_active, external_backup_path, created_at | Company |
@@ -21,7 +21,7 @@
 | `label_overrides` | id, key, custom_ar, custom_en | LabelName |
 | `workstations` | id, computer_name, last_user_id, last_seen_at, pos_terminal_id | users |
 
-قاعدة كل شركة تُسمّى `ref_{رقم الشركة}`، وتُنشأ من **قالب** (يقابل TreeData) فيه دليل الحسابات الافتراضي والإعدادات.
+قاعدة كل شركة تُسمّى `HazFatErp_{رقم الشركة}`، وتُنشأ من **قالب** (يقابل TreeData) فيه دليل الحسابات الافتراضي والإعدادات.
 
 ## 2. قاعدة الشركة — الإعدادات والصلاحيات
 | الجدول | الحقول الأساسية | في النظام المرجعي |
