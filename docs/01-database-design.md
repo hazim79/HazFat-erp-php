@@ -139,10 +139,12 @@
 | 5 / 6 | عرض سعر بيع / شراء | 5 / 6 (مرجّح) |
 | 7 | مناقلة بين المستودعات | 7 |
 | 8 | عملية تصنيع | 8 |
-| 9 / 10 | طلبية بيع / شراء | 9 / 10 (مرجّح) |
+| 9 / 10 | طلبية بيع / شراء | 9 / 10 (مؤكد من إعداد "طلبيات البيع والشراء" في القالب) |
 
-### `invoice_types` (تقابل ConfigBill)
-id, name, kind, tax_mode (none / item / invoice / both), default_account_id, sales_account_id, sales_return_account_id, purchase_account_id, purchase_return_account_id, sales_discount_account_id, purchase_discount_account_id, cash_account_id, tax_account_id, default_store_id, default_currency_id, default_pay_type, default_price_level, min_profit_percent, visible_columns (JSON)، extra_column_names (3)، scale_settings (JSON)، devices (JSON: الدرج، شاشة الزبون).
+### `invoice_types` (تقابل ConfigBill) — "تصاميم الفواتير"
+كل تصميم شاشة فواتير مستقلة لها بند في القائمة واختصار، كما في النظام المرجعي (حتى 36 تصميماً).
+
+id, name, menu_order, shortcut, allowed_kinds (JSON، يقابل BillKind)، default_kind, start_field (يقابل "بداية الفاتورة")، options (JSON: خيارات السلوك الـ 31، يقابل BillChoice)، header_fields و line_columns (JSON: يقابل BillHed وBillItems)، max_profit_percent, rounding, tax_mode (none / item / invoice / both), default_account_id, sales_account_id, sales_return_account_id, purchase_account_id, purchase_return_account_id, sales_discount_account_id, purchase_discount_account_id, cash_account_id, tax_account_id, default_store_id, default_currency_id, default_pay_type, default_price_level, min_profit_percent, visible_columns (JSON)، extra_column_names (3)، scale_settings (JSON)، devices (JSON: الدرج، شاشة الزبون).
 
 **مكان الضريبة (`tax_mode`)** يختاره المستخدم لكل نوع فاتورة، والقيمة الافتراضية من الإعدادات العامة:
 - `none`: بلا ضريبة.
