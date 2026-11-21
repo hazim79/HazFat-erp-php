@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+docker/.env
+docker/backups
+node_modules
+docs
+tests
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/backups
+storage/app/screens
+bootstrap/cache/*.php
+.phpunit.cache

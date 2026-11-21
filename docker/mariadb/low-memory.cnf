@@ -1,0 +1,10 @@
+# MariaDB بذاكرة قليلة (حاسب بذاكرة 4 إلى 8 غيغا)
+[mysqld]
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+innodb_buffer_pool_size = 256M
+innodb_log_file_size = 64M
+performance_schema = OFF
+max_connections = 80
+table_open_cache = 400
+skip-name-resolve

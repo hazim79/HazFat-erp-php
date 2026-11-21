@@ -30,3 +30,7 @@ yarn-error.log
 Thumbs.db
 _ide_helper.php
 /public/fonts-manifest.dev.json
+
+# Docker
+/docker/.env
+/docker/backups/

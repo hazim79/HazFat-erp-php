@@ -11,6 +11,15 @@
 - `docs/01-database-design.md`: تصميم قاعدة البيانات (المرحلة 0).
 - `docs/02-requirements.md`: متطلبات الشاشات (المرحلة 0).
 - `docs/prototypes/`: النماذج الأولية للشاشات الرئيسية (المرحلة 0).
+- `docs/03-docker-install.md`: التثبيت على Docker والنسخ الاحتياطي والنقل إلى خادم جديد.
+
+## التثبيت على Docker (للاستخدام الفعلي)
+خادم واحد (Windows 10/11 أو Linux) وبقية الأجهزة تفتح النظام من المتصفح. التفاصيل في [`docs/03-docker-install.md`](docs/03-docker-install.md):
+
+```powershell
+cd docker
+powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
+```
 
 ## التشغيل للتطوير
 المتطلبات: PHP 8.3 (مع pdo_mysql و zip و intl و mbstring)، Composer، MySQL 8 (ومعه أداتا `mysql` و `mysqldump`).

@@ -98,6 +98,68 @@ class Backup
         }
     }
 
+    /** مجلد ملفات التصدير الكامل (للنقل إلى خادم آخر). */
+    public function fullDirectory(): string
+    {
+        return storage_path('app/backups/full');
+    }
+
+    /** يصدّر القاعدة المركزية وكل قواعد الشركات والسنوات في ملف واحد. */
+    public function exportAll(): string
+    {
+        $databases = collect(DB::select("SHOW DATABASES LIKE 'HazFatErp\\_%'"))
+            ->map(fn ($row) => array_values((array) $row)[0])
+            ->filter(fn ($name) => preg_match('/^HazFatErp_(main|\d{2}_\d{4})$/', $name) && $name !== 'HazFatErp_99_2099')
+            ->sort()->values()->all();
+
+        $dir = $this->fullDirectory();
+        File::ensureDirectoryExists($dir);
+        $base = 'full_'.now()->format('Ymd_His');
+        $sql = "{$dir}/{$base}.sql";
+
+        $this->run(['mysqldump', '--single-transaction', '--routines', '--triggers', '--no-tablespaces',
+            '--add-drop-database', '--default-character-set=utf8mb4', '--result-file='.$sql, '--databases', ...$databases]);
+
+        $zip = new ZipArchive;
+        if ($zip->open("{$dir}/{$base}.zip", ZipArchive::CREATE) !== true) {
+            throw new RuntimeException('تعذّر إنشاء الملف المضغوط.');
+        }
+        $zip->addFile($sql, 'hazfat_full.sql');
+        $zip->close();
+        File::delete($sql);
+
+        return "{$base}.zip";
+    }
+
+    /** يستورد ملف تصدير كامل، فيستبدل كل القواعد الموجودة فيه. */
+    public function importAll(string $file): void
+    {
+        if (! preg_match('/^full_\d{8}_\d{6}\.zip$/', $file)) {
+            throw new RuntimeException('اسم ملف التصدير غير صالح.');
+        }
+        $zipPath = $this->fullDirectory().'/'.$file;
+        if (! is_file($zipPath)) {
+            throw new RuntimeException('ملف التصدير غير موجود في backups/full.');
+        }
+
+        $tmp = storage_path('app/backups/tmp_'.bin2hex(random_bytes(6)));
+        File::ensureDirectoryExists($tmp);
+
+        try {
+            $zip = new ZipArchive;
+            if ($zip->open($zipPath) !== true || $zip->numFiles !== 1 || $zip->getNameIndex(0) !== 'hazfat_full.sql') {
+                throw new RuntimeException('الملف ليس ملف تصدير كامل من HazFat.');
+            }
+            $zip->extractTo($tmp);
+            $zip->close();
+
+            DB::purge(CompanyDatabase::CONNECTION);
+            $this->run(['mysql', '--default-character-set=utf8mb4'], $tmp.'/hazfat_full.sql');
+        } finally {
+            File::deleteDirectory($tmp);
+        }
+    }
+
     /** @param list<string> $command */
     private function run(array $command, ?string $stdinFile = null): void
     {
