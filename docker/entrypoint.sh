@@ -22,6 +22,7 @@ php artisan view:cache >/dev/null
 
 if [ "${RUN_MIGRATIONS:-1}" = "1" ]; then
   php artisan migrate --force
+  php artisan hazfat:migrate-companies
 fi
 
 chown -R www-data:www-data storage bootstrap/cache

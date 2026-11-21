@@ -25,6 +25,12 @@
       const button = document.querySelector('[data-key="' + e.key + '"]:not([disabled])');
       if (button) {
         e.preventDefault();
+        // يُخرج المؤشر من الحقل أولاً: Livewire لا يحدّث الحقل الذي فيه المؤشر،
+        // فبدون ذلك يبقى الحقل يعرض قيمة السجل السابق بعد PgUp/PgDn
+        if (document.activeElement && document.activeElement.blur && e.key !== 'F4') {
+          document.activeElement.dispatchEvent(new Event('change', { bubbles: true }));
+          document.activeElement.blur();
+        }
         button.click();
       }
       return;
