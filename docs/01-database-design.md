@@ -8,30 +8,55 @@
 |---|---|
 | التشغيل | شبكة محلية: خادم واحد (Laravel + MySQL)، والأجهزة تدخل من المتصفح |
 | البلد | **العراق**: العملة الافتراضية دينار عراقي (د.ع، بلا كسور في العرض) + دولار. دليل الحسابات الافتراضي في النظام المرجعي مبني على **النظام المحاسبي الموحد** بمجموعاته الأربع (الموجودات، المطاليب، الاستخدامات، الموارد)، وهي نفس مجموعات النظام العراقي، فنعتمده كما هو. الضريبة اختيارية بنسب قابلة للتعريف (الافتراضي 0)، ولا فوترة إلكترونية إلزامية |
-| قواعد البيانات | **قاعدة لكل شركة** كما في النظام المرجعي + قاعدة مركزية |
+| قواعد البيانات | **قاعدة لكل شركة ولكل سنة مالية** كما في النظام المرجعي + قاعدة مركزية |
+| رقم الحساب | يدوي شجري كما في النظام المرجعي |
+| أنواع المواد | أنواع أساسية + أنواع يضيفها المستخدم |
+| الكسور في العرض | الدينار بلا كسور، والدولار بكسرين (قابل للتعديل لكل عملة) |
+| الضريبة | يختار المستخدم مكانها: على المادة، أو على الفاتورة، أو الاثنين |
+| الرصيد الافتتاحي | قيد "أرصدة بداية" |
+| التدقيق | جدول `_bak` مستقل لكل جدول، كما في النظام المرجعي |
 | الأولوية | حسب ترتيب المراحل في الخطة |
 
-## 1. القاعدة المركزية `ref_main` (تقابل AccCompany)
+## 1. القاعدة المركزية `HazFatErp_main` (تقابل AccCompany)
 | الجدول | الحقول الأساسية | في النظام المرجعي |
 |---|---|---|
-| `companies` | id, name, fiscal_year, db_name, notes, is_active, external_backup_path, created_at | Company |
+| `companies` | id, name, created_at, notes | Company (الاسم) |
+| `company_years` | id, company_id, fiscal_year, start_date, end_date, db_name, is_active, is_closed, external_backup_path | Company (السنة، DataName، Active) |
 | `users` | id, name, username, password_hash, is_system_admin, language, is_active | Management (العام) |
 | `company_user` | company_id, user_id | — |
 | `dictionary` | id, key, text_ar, text_en | Dictionary |
 | `label_overrides` | id, key, custom_ar, custom_en | LabelName |
 | `workstations` | id, computer_name, last_user_id, last_seen_at, pos_terminal_id | users |
 
-قاعدة كل شركة تُسمّى `ref_{رقم الشركة}`، وتُنشأ من **قالب** (يقابل TreeData) فيه دليل الحسابات الافتراضي والإعدادات.
+**قاعدة لكل شركة ولكل سنة مالية** كما في النظام المرجعي (`Ref062026`)، باسم `HazFatErp_{رقم الشركة بخانتين}_{السنة}`، مثل `HazFatErp_06_2026`.
+- **إنشاء شركة**: تُنشأ قاعدة سنتها الأولى من **القالب** `HazFatErp_template` (يقابل TreeData)، وفيه دليل الحسابات الافتراضي والإعدادات.
+- **السنة الجديدة**: تُنشأ بـ "تدوير الميزانية" (المرحلة 8)، أي نسخ البنية والبطاقات والإعدادات من قاعدة السنة السابقة وتوليد أرصدة أول المدة، وتبقى قاعدة السنة السابقة كما هي للرجوع إليها.
+- **عند الدخول**: يختار المستخدم الشركة ثم السنة.
+- **السنوات السابقة**: تُفتح للعرض أو للتعديل حسب الصلاحية. التقارير داخل السنة الواحدة كما في النظام المرجعي، مع إمكانية اختيار قاعدة سنة أخرى في بعض التقارير وأداة "نقل الحركة".
 
 ## 2. قاعدة الشركة — الإعدادات والصلاحيات
 | الجدول | الحقول الأساسية | في النظام المرجعي |
 |---|---|---|
 | `settings` | key, value (JSON): أسماء الأسعار الخمسة، أسماء التصنيفات الأربعة، الترويسات والخطوط، الحسابات الافتراضية (الصندوق، المواد، الأموال)، الفترة المحاسبية، التاريخ الهجري، أزرار سطح المكتب، بطاقات الدفع | Configure |
-| `fiscal_years` | id, name, start_date, end_date, is_closed | (قاعدة لكل سنة في النظام المرجعي) |
 | `user_settings` | user_id, default_store_id, default_cash_account_id, default_cost_center_id, default_book_id, default_price_level, security_level, period_from, period_to, restrict_to_period | Management |
 | `permissions` | id, key, group, name_ar (~100 صلاحية: لكل شاشة إدخال وتقرير + إضافة/تعديل/حذف/طباعة) | أعمدة Management |
 | `user_permissions` | user_id, permission_id | Management |
-| `audit_log` | id, table_name, record_id, action (update/delete), user_id, at, old_values (JSON), version | جداول `xxxBak` |
+| `{الجدول}_bak` | جدول مستقل لكل جدول (انظر القسم 2.1) | جداول `xxxBak` |
+
+### 2.1 جداول التدقيق `_bak` (كما في النظام المرجعي)
+لكل جدول بيانات أو حركات جدولٌ مقابل بنفس الاسم مع `_bak`، مثل `accounts_bak` و`items_bak` و`invoices_bak` و`invoice_lines_bak` و`journals_bak` و`journal_lines_bak`.
+- **الأعمدة**: كل أعمدة الجدول الأصلي + أربعة أعمدة تقابل أعمدة النظام المرجعي:
+
+| العمود | الوصف | في النظام المرجعي |
+|---|---|---|
+| bak_date | وقت التعديل أو الحذف | UpdateDate |
+| bak_user_id | المستخدم المنفّذ | UpdateUser |
+| bak_kind | 1 تعديل، 2 حذف | UpdateKind |
+| bak_version | رقم النسخة للسجل نفسه | UpdateCount |
+
+- **التعبئة**: قبل كل تعديل أو حذف تُنسخ القيمة القديمة إلى جدول `_bak`، داخل المعاملة نفسها.
+- **الاستخدام**: تقارير "القيود المحذوفة أو المعدلة" و"الفواتير المحذوفة والمعدلة"، وعرض تاريخ أي سجل.
+- **بنيتها تتبع الجدول الأصلي آلياً**: أي حقل يُضاف للأصل يُضاف لنسخته `_bak`، كما يفعل Rebuild.exe في النظام المرجعي.
 
 ## 3. البطاقات
 ### دليل الحسابات `accounts` (يقابل CUSTOMER)
@@ -54,13 +79,22 @@
 | depreciation_rate, depreciation_account_id, depreciation_opening | الاهتلاك للأصول | DoomRate, DoomAcc, DoomBegin |
 | reconcile_balance, reconcile_date | رصيد المطابقة وتاريخه | RasOk, DateOk |
 | balance (مخزّن ويُحدَّث آنياً) | الرصيد الحالي | Ras |
+| tax_number, mobile, email, commercial_register, cost_center_id, branch_id, linked_store_id, invoice_book_id, expenses_percent | حقول جديدة في بطاقة الحساب في النظام المرجعي 2026 | — |
 
 > الرصيد الافتتاحي **لا** يُخزَّن في البطاقة؛ يُدخل كقيد "أرصدة بداية" (أنظف من RasBegin، والنتيجة نفسها).
+
+**رقم الحساب يدوي شجري كما في النظام المرجعي:**
+- يكتب المستخدم رقم الحساب. يقترح النظام الرقم التالي تحت الحساب الأصلي (تحت 161 يقترح 1611 ثم 1612)، ويمكن تغييره.
+- الرقم فريد. وإن لم يبدأ رقم الحساب الفرعي برقم أصله ظهر تنبيه لا يمنع الحفظ (القالب يلتزم بالبادئة دائماً).
+- لا يُغيَّر رقم حساب عليه حركات إلا بأداة "نقل حركة حساب إلى حساب آخر" (المرحلة 8).
+- `tree_code` يولّده النظام للترتيب، ولا يكتبه المستخدم.
 
 ### العملات ومراكز الكلفة والمناطق والمستودعات
 | الجدول | الحقول | في النظام المرجعي |
 |---|---|---|
 | `currencies` | id, name, name_plural, part_name, part_plural, symbol, rate, decimals, is_local | CURRENCY |
+
+> القالب: 1 دينار عراقي (د.ع، عملة محلية، `decimals = 0`، الجزء فلس)، 2 دولار ($، `decimals = 2`، الجزء سنت). الحساب يتم دائماً بدقة 4 خانات، و`decimals` للعرض والتقريب في الطباعة فقط.
 | `currency_rates` | currency_id, date, rate (سجل الأسعار) | LastPrice/PriceDate |
 | `cost_centers` | id, parent_id, is_group, name, notes | PROJECT |
 | `areas` | id, parent_id, kind (منطقة/شارع)، name | Area |
@@ -70,7 +104,8 @@
 | الجدول | الحقول الأساسية | في النظام المرجعي |
 |---|---|---|
 | `item_categories` | id, parent_id, name, code, level | MATCARD (Kind=1) + Tree1..7 |
-| `items` | id, code, name, name_en, scientific_name, category_id, type (مخزني/خدمي/مجمّع/وجبة)، tax_rate, min_qty, max_qty, rounding, sales_account_id, purchase_account_id, picture, tag1..tag4, is_active | MATCARD |
+| `item_types` | id, name, name_en, behavior, is_system | MATCARD.Kind |
+| `items` | id, code, name, name_en, scientific_name, category_id, item_type_id, tax_rate, min_qty, max_qty, rounding, sales_account_id, purchase_account_id, picture, tag1..tag4, is_active | MATCARD |
 | (حقول الكلفة في `items`) | avg_cost, last_cost, last_cost_date, max_cost, regular_price, inventory_price | MPrice, LastPrice, MaxPrice, RegularPrice, JardPrice |
 | `item_units` | item_id, unit_no (1 أساسية، 2 ثانية...)، name, factor | Coin, Coin2, Coin2Conv |
 | `item_prices` | item_id, unit_no, level (1..5)، price | Price1..5, Price21..25 |
@@ -79,6 +114,19 @@
 | `item_bonuses` | item_id, bonus_item_id, min_qty, bonus_qty, is_free | BonusMat/Min/Quant 1..3 |
 | `item_stock` | item_id, store_id, qty | MatSto |
 | `similar_groups` + `similar_group_items` | المواد المشابهة | SimilarH, Similar |
+
+**أنواع المواد `item_types`:**
+- لكل نوع **سلوك** (`behavior`) يحدد تعامل المحركات معه. الأنواع الأساسية لا تُحذف (`is_system`):
+
+| السلوك | المعنى |
+|---|---|
+| stock | مخزني: له رصيد وكلفة |
+| service | خدمي: يُباع ولا رصيد له |
+| kit | مجمّع: بيعه يُخرج مكوناته |
+| meal | وجبة: بيعه يُخرج مكونات وصفته (المطاعم) |
+| raw | مادة أولية: تدخل في التصنيع والوصفات |
+
+- يضيف المستخدم أنواعاً بأسماء جديدة (مثل "مواد تغليف"، "قطع غيار"، "مستهلكات") ويختار لكل منها أحد هذه السلوكيات. تظهر الأنواع في البحث والتقارير والتصفية.
 
 ## 4. الحركات
 ### أنواع المستندات (تقابل BillH.Kind)
@@ -89,13 +137,26 @@
 | 2 | مردود بيع | 2 |
 | 3 | مردود شراء | 3 |
 | 4 | أرصدة أول المدة (مواد) | 4 |
-| 5 / 6 | عرض سعر بيع / شراء | 5 / 6 (مرجّح) |
+| 5 / 6 | عرض سعر بيع / شراء | 5 / 6 (مؤكد من قائمة أنواع الفواتير في النظام المرجعي 2026) |
 | 7 | مناقلة بين المستودعات | 7 |
 | 8 | عملية تصنيع | 8 |
-| 9 / 10 | طلبية بيع / شراء | 9 / 10 (مرجّح) |
+| 9 / 10 | طلبية بيع / شراء | 9 / 10 (مؤكد من القالب ومن النظام المرجعي 2026) |
+| 11 | مذكرة إدخال (استلام مخزني) | جديد في النظام المرجعي 2026 |
+| 12 | مذكرة إخراج (صرف مخزني) | جديد في النظام المرجعي 2026 |
+| 13 | طلبية تصنيع | جديد في النظام المرجعي 2026 |
 
-### `invoice_types` (تقابل ConfigBill)
-id, name, kind, default_account_id, sales_account_id, sales_return_account_id, purchase_account_id, purchase_return_account_id, sales_discount_account_id, purchase_discount_account_id, cash_account_id, tax_account_id, default_store_id, default_currency_id, default_pay_type, default_price_level, min_profit_percent, visible_columns (JSON)، extra_column_names (3)، scale_settings (JSON)، devices (JSON: الدرج، شاشة الزبون).
+### `invoice_types` (تقابل ConfigBill) — "تصاميم الفواتير"
+كل تصميم شاشة فواتير مستقلة لها بند في القائمة واختصار، كما في النظام المرجعي (حتى 36 تصميماً).
+
+id, name, menu_order, shortcut, allowed_kinds (JSON، يقابل BillKind)، default_kind, start_field (يقابل "بداية الفاتورة")، options (JSON: خيارات السلوك الـ 31، يقابل BillChoice)، header_fields و line_columns (JSON: يقابل BillHed وBillItems)، max_profit_percent, rounding, tax_mode (none / item / invoice / both), default_account_id, sales_account_id, sales_return_account_id, purchase_account_id, purchase_return_account_id, sales_discount_account_id, purchase_discount_account_id, cash_account_id, tax_account_id, default_store_id, default_currency_id, default_pay_type, default_price_level, min_profit_percent, visible_columns (JSON)، extra_column_names (3)، scale_settings (JSON)، devices (JSON: الدرج، شاشة الزبون).
+
+**مكان الضريبة (`tax_mode`)** يختاره المستخدم لكل نوع فاتورة، والقيمة الافتراضية من الإعدادات العامة:
+- `none`: بلا ضريبة.
+- `item`: نسبة المادة (`items.tax_rate`) تُحسب في كل سطر (`invoice_lines.tax`)، كما في النظام المرجعي (TaxI).
+- `invoice`: نسبة واحدة على صافي الفاتورة (`invoices.tax_rate`).
+- `both`: ضريبة الأسطر + ضريبة إضافية على الفاتورة.
+
+في كل الحالات تُرحَّل الضريبة في سطر مستقل على حساب الضريبة.
 
 ### `invoice_books` (دفاتر الفواتير)
 id, name, invoice_type_id, next_serial.
@@ -169,8 +230,8 @@ id, invoice_id, line_no, item_id, unit_no, qty, qty2, price, line_discount, valu
 3. **التسعير** (يحاكي CalcPrice): السعر = قاعدة (وسطي، آخر، أعلى، نظامي، جرد) × (1 + النسبة)، ثم التقريب لأقرب قيمة.
 4. **الأرصدة**: `accounts.balance` يُحدَّث داخل المعاملة نفسها (UpdateCust)، مع أمر "إعادة بناء الأرصدة" (RebCust).
 5. **الترقيم**: تلقائي لكل نوع ودفتر (AutoNum/AutoBNum/AutoDNum)، بقفل ضد التكرار بين الأجهزة.
-6. **التدقيق**: كل تعديل أو حذف يحفظ النسخة السابقة في `audit_log`.
-7. **تدوير السنة** (المرحلة 8): إقفال السنة، وترحيل الربح إلى الأرباح المدورة، وتوليد أرصدة أول المدة للحسابات والمواد في السنة الجديدة.
+6. **التدقيق**: كل تعديل أو حذف يحفظ النسخة السابقة في جدول `_bak` المقابل.
+7. **تدوير السنة** (المرحلة 8، يحاكي Rotate/RotateMat): إنشاء قاعدة السنة الجديدة `HazFatErp_{NN}_{YYYY+1}`، ونقل البطاقات والإعدادات، وترحيل الربح إلى الأرباح المدورة، وتوليد قيد أرصدة بداية للحسابات ومستند أول المدة (نوع 4) للمواد بالأسعار المختارة، مع خيار استبعاد الحسابات والمواد ذات الرصيد الفارغ.
 
 ## 6. الجداول المؤجلة (تُفصَّل في مراحلها)
 - **المرحلة 6 (الكاشير)**: `pos_terminals`, `pos_shifts` (فتح/إغلاق، النقد الافتتاحي، المطابقة)، `payment_methods`, `invoice_payments` (دفع متعدد)، `held_invoices`, `loyalty_cards`, `loyalty_transactions`.
