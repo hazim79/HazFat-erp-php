@@ -42,6 +42,7 @@
         </div>
         <div class="hz-actions">
             <button type="submit" data-key="F5">F5 حفظ</button>
+            <a href="{{ route('settings.print_designer') }}">مصمم الطباعة</a>
             <a href="{{ route('home') }}" data-key="Escape">خروج Esc</a>
         </div>
     </form>

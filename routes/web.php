@@ -56,6 +56,7 @@ Route::middleware(['auth', 'company'])->group(function () {
         Route::livewire('/currencies/{id?}', Cards\CurrencyCard::class)->middleware('perm:card.currency')->name('currency');
         Route::livewire('/areas/{id?}', Cards\AreaCard::class)->middleware('perm:card.area')->name('area');
         Route::livewire('/archive/{id?}', Cards\ContactCard::class)->middleware('perm:report.archive')->name('contact');
+        Route::livewire('/visits/{id?}', Cards\VisitCard::class)->middleware('perm:card.visits')->name('visit');
     });
 
     // المرحلة 3: الحركات المحاسبية
@@ -78,6 +79,8 @@ Route::middleware(['auth', 'company'])->group(function () {
     // المرحلة 5: الطباعة والباركود
     Route::get('/print/invoice/{id}', [\App\Http\Controllers\PrintController::class, 'invoice'])->whereNumber('id')->name('print.invoice');
     Route::get('/print/journal/{id}', [\App\Http\Controllers\PrintController::class, 'journal'])->whereNumber('id')->name('print.journal');
+    Route::get('/print/template/{id}', [\App\Http\Controllers\PrintController::class, 'previewTemplate'])->whereNumber('id')->name('print.preview_template');
+    Route::livewire('/settings/print-designer/{id?}', Settings\PrintDesigner::class)->middleware('perm:settings.print')->name('settings.print_designer');
     Route::get('/print/labels', [\App\Http\Controllers\PrintController::class, 'labels'])->name('print.labels');
     Route::livewire('/settings/print', Settings\PrintDesign::class)->middleware('perm:settings.print')->name('settings.print');
     Route::livewire('/tools/barcode', \App\Livewire\Tools\BarcodeLabels::class)->middleware('perm:tools.barcode')->name('tools.barcode');

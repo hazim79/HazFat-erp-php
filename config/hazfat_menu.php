@@ -45,7 +45,7 @@ return [
         ['جدول التدفقات النقدية', 'report.cash_flow', 'reports.show', null, 5, ['key' => 'cash_flow']],
         ['كشف اهتلاكات الأصول', 'report.depreciation', 'reports.show', null, 5, ['key' => 'depreciation']],
         ['كشف اجمالي المشاريع', 'report.cost_centers', 'reports.show', null, 5, ['key' => 'cost_centers']],
-        ['كشف زيارات المندوبين', 'report.visits', null, null, 5],
+        ['كشف زيارات المندوبين', 'report.visits', 'reports.show', null, 5, ['key' => 'visits']],
         ['الحسابات الختامية والقوائم المالية', 'report.final_accounts', 'reports.show', null, 5, ['key' => 'final_accounts']],
     ],
     'ادخال حركة المواد' => [
@@ -66,6 +66,7 @@ return [
         ['دليل المواد', 'report.items_tree', 'reports.show', 'Ctrl+و', 5, ['key' => 'items_tree']],
     ],
     'الملحقات' => [
+        ['ادخال وتعديل زيارات المندوبين', 'card.visits', 'cards.visit', null, 5],
         ['ادخال وتعديل معلومات الأرشيف', 'report.archive', 'cards.contact', null, 2],
         ['تصميم وطباعة الباركود', 'tools.barcode', 'tools.barcode', null, 5],
         ['كشف الفواتير المحذوفة أو المعدلة', 'report.deleted_invoices', 'reports.show', null, 5, ['key' => 'deleted_invoices']],
@@ -98,6 +99,7 @@ return [
         ['تصميم ثوابت عامة', 'settings.general', 'settings.general', null, 1],
         ['تصميم اعدادات الفواتير', 'settings.invoice_types', 'settings.invoice_types', null, 4],
         ['تصميم طباعة الفواتير', 'settings.print', 'settings.print', null, 5],
+        ['مصمم الطباعة (تحريك عناصر الفاتورة والإيصال)', 'settings.print', 'settings.print_designer', null, 5],
         ['تصميم مصطلحات البرنامج', 'settings.labels', 'settings.labels', null, 2],
         ['تصميم الصلاحيات الأمنية', 'settings.permissions', 'settings.permissions', null, 1],
         ['ادخال وتعديل اسم الشركة', null, 'companies', null, 1],

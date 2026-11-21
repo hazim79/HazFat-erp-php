@@ -144,4 +144,66 @@ class ReportsTest extends TestCase
             $this->actingInCompany($this->admin)->get($url)->assertOk();
         }
     }
+
+    public function test_salesman_visits_entry_and_report(): void
+    {
+        Account::create(['id' => 311001, 'parent_id' => 31, 'name' => 'المندوب سعد']);
+        Account::find(1611)->update(['salesman_account_id' => 311001]);
+
+        Livewire::actingAs($this->admin)->test(\App\Livewire\Cards\VisitCard::class)
+            ->set('form.date', '2099-02-05')
+            ->set('form.account_id', 1611)
+            ->assertSet('form.salesman_account_id', 311001)
+            ->set('form.result', 1)
+            ->set('form.collected', 2500)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('error', null);
+        Livewire::actingAs($this->admin)->test(\App\Livewire\Cards\VisitCard::class)
+            ->set('form.date', '2099-02-06')->set('form.account_id', 1611)->set('form.result', 2)
+            ->call('save')->assertSet('error', null);
+
+        $detail = $this->report('visits', ['from' => '2099-01-01', 'to' => '2099-12-31']);
+        $this->assertCount(2, $detail['tables'][0]['rows']);
+        $this->assertSame(2500.0, $detail['tables'][0]['totals']['collected']);
+
+        $summary = $this->report('visits', ['from' => '2099-01-01', 'to' => '2099-12-31', 'summary' => true])['tables'][0]['rows'][0];
+        $this->assertSame(2, $summary['visits']);
+        $this->assertSame(1, $summary['success']);
+        $this->assertSame(10000.0, $summary['sales']);          // مبيعات زبونه في الفترة
+        $this->actingInCompany($this->admin)->get('/cards/visits')->assertOk();
+    }
+
+    public function test_print_designer_moves_elements_and_prints_with_the_active_design(): void
+    {
+        $designer = Livewire::actingAs($this->admin)->test(\App\Livewire\Settings\PrintDesigner::class)
+            ->call('newTemplate', 'invoice')
+            ->set('form.name', 'فاتورة مطبوعة مسبقاً')
+            ->set('form.is_active', true)
+            ->call('addElement', 'field')
+            ->set('elements.'.count(\App\Support\Printing\TemplateDefaults::make('invoice')['elements']).'.field', 'account_phone');
+        $index = count(\App\Support\Printing\TemplateDefaults::make('invoice')['elements']);
+        // سحب العنصر إلى موقع جديد (يُقرَّب لنصف ملم ويبقى داخل الورقة)
+        $designer->call('moveElement', $index, 42.3, 300, 40, 6)
+            ->assertSet("elements.{$index}.x", 42.5)
+            ->assertSet("elements.{$index}.y", 291.0)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('error', null);
+
+        $template = \App\Models\Company\PrintTemplate::first();
+        $this->assertTrue($template->is_active);
+        $this->assertSame('account_phone', $template->elements[$index]['field']);
+
+        Account::find(1611)->update(['mobile' => '07701234567']);
+        $invoice = Invoice::where('kind', 0)->first();
+        $this->actingInCompany($this->admin)->get(route('print.invoice', ['id' => $invoice->id, 'preview' => 1]))
+            ->assertOk()->assertSee('right:42.5mm;top:291mm', false)->assertSee('07701234567')->assertSee('دفتر');
+        // التصميم القياسي ما زال متاحاً
+        $this->actingInCompany($this->admin)->get(route('print.invoice', ['id' => $invoice->id, 'preview' => 1, 'layout' => 'default']))
+            ->assertOk()->assertDontSee('class="page"', false);
+
+        $this->actingInCompany($this->admin)->get('/settings/print-designer/'.$template->id)->assertOk()->assertSee('pd-canvas');
+        $this->actingInCompany($this->admin)->get(route('print.preview_template', ['id' => $template->id]))->assertOk();
+    }
 }

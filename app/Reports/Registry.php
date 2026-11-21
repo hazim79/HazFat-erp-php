@@ -19,6 +19,7 @@ final class Registry
         'depreciation' => Accounts\Depreciation::class,
         'cost_centers' => Accounts\CostCenters::class,
         'final_accounts' => Accounts\FinalAccounts::class,
+        'visits' => Accounts\Visits::class,
         // المستودعات
         'invoices' => Stores\InvoicesList::class,
         'item_movement' => Stores\ItemMovement::class,

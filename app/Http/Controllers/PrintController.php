@@ -8,6 +8,8 @@ use App\Models\Company\Invoice;
 use App\Models\Company\Item;
 use App\Models\Company\ItemBarcode;
 use App\Models\Company\Journal;
+use App\Models\Company\PrintTemplate;
+use App\Support\Printing\TemplateFields;
 use App\Models\Company\Setting;
 use App\Support\PrintSettings;
 use App\Support\Tafqeet;
@@ -27,6 +29,12 @@ class PrintController
         $invoice = Invoice::with(['type', 'account'])->findOrFail($id);
         $user = $request->user();
         abort_unless($user->hasPermission($invoice->type->permissionKey()) || $user->hasPermission('report.invoices'), 403);
+
+        if ($template = $this->templateFor($request, 'invoice', $invoice->invoice_type_id)) {
+            [$values, $rows] = TemplateFields::forInvoice($invoice);
+
+            return view('print.designed', compact('template', 'values', 'rows'));
+        }
 
         $lines = $invoice->lines()->whereNull('parent_line_id')->with(['item.units'])->get();
         $currency = Currency::find($invoice->currency_id);
@@ -48,6 +56,10 @@ class PrintController
         $currency = Currency::find($journal->currency_id);
         $settings = PrintSettings::get();
         $voucher = in_array($journal->kind, [Journal::RECEIPT, Journal::PAYMENT], true);
+        if ($voucher && ($template = $this->templateFor($request, 'voucher'))) {
+            return view('print.designed', ['template' => $template, 'values' => TemplateFields::forVoucher($journal), 'rows' => [],
+                'copies' => (int) $settings['voucher_copies']]);
+        }
 
         return view($voucher ? 'print.voucher' : 'print.journal', [
             'journal' => $journal, 'currency' => $currency, 's' => $settings,
@@ -56,6 +68,39 @@ class PrintController
             'words' => $settings['show_words'] ? Tafqeet::words($journal->amount, $currency) : null,
             'balance' => $settings['show_balance'] && $journal->account_id ? (float) Account::whereKey($journal->account_id)->value('balance') : null,
         ]);
+    }
+
+    /** التصميم المطلوب (?template=رقم)، أو الفعّال، إلا مع ?layout=default. */
+    private function templateFor(Request $request, string $docType, ?int $invoiceTypeId = null): ?PrintTemplate
+    {
+        if ($request->query('layout') === 'default') {
+            return null;
+        }
+        if ($request->filled('template')) {
+            return PrintTemplate::where('doc_type', $docType)->find((int) $request->query('template'));
+        }
+
+        return PrintTemplate::activeFor($docType, $invoiceTypeId);
+    }
+
+    /** معاينة تصميم من المصمم بآخر مستند من نوعه. */
+    public function previewTemplate(Request $request, int $id)
+    {
+        abort_unless($request->user()->hasPermission('settings.print'), 403);
+        $template = PrintTemplate::findOrFail($id);
+        if ($template->doc_type === 'voucher') {
+            $journal = Journal::whereIn('kind', [Journal::RECEIPT, Journal::PAYMENT])->latest('id')->first();
+            abort_unless($journal, 404, 'لا يوجد إيصال للمعاينة بعد.');
+            $values = TemplateFields::forVoucher($journal);
+            $rows = [];
+        } else {
+            $invoice = Invoice::query()->when($template->invoice_type_id, fn ($q, $t) => $q->where('invoice_type_id', $t))->latest('id')->first();
+            abort_unless($invoice, 404, 'لا توجد فاتورة للمعاينة بعد.');
+            [$values, $rows] = TemplateFields::forInvoice($invoice);
+        }
+        $request->query->set('preview', '1');
+
+        return view('print.designed', compact('template', 'values', 'rows'));
     }
 
     /** لصاقات الباركود: items=رقم:وحدة:عدد,... */
