@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\Auth;
  */
 abstract class JournalScreen extends CardComponent
 {
+    /** آخر سند محفوظ (تطبعه F3 بعد الانتقال لسند جديد). */
+    public ?int $lastSavedId = null;
+
     /** أسطر الشبكة (للشاشات متعددة الأسطر). */
     public array $lines = [];
 
@@ -233,6 +236,12 @@ abstract class JournalScreen extends CardComponent
         return array_sum(array_map(fn ($l) => max(0, (float) $l['amount']), $lines));
     }
 
+    protected function afterSave(CompanyModel $record): void
+    {
+        $this->lastSavedId = $record->getKey();
+        $this->message .= ' — F3 للطباعة';
+    }
+
     protected function destroy(CompanyModel $record): void
     {
         /** @var Journal $record */
@@ -269,6 +278,7 @@ abstract class JournalScreen extends CardComponent
 
         return [
             'kindName' => Journal::kindName($this->kind()),
+            'printUrl' => ($id = $this->recordId ?: $this->lastSavedId) ? route('print.journal', ['id' => $id]) : '',
             'accountNames' => $leafs,
             'currencies' => Currency::orderBy('id')->get(['id', 'name']),
             'costCenters' => CostCenter::orderBy('id')->get(['id', 'name']),

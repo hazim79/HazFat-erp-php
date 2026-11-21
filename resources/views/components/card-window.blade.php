@@ -1,5 +1,5 @@
 {{-- إطار البطاقة الموحّد: شريط العنوان، رسائل الحالة، البحث، شريط الأوامر الداكن. --}}
-@props(['title', 'recordId' => null, 'message' => null, 'warning' => null, 'error' => null, 'canDelete' => true])
+@props(['title', 'recordId' => null, 'message' => null, 'warning' => null, 'error' => null, 'canDelete' => true, 'printUrl' => null])
 <section class="hz-window" aria-labelledby="card-title">
     <div class="hz-window-title">
         <span style="font-size: 12px;">{{ $recordId ? 'السجل '.$recordId : 'سجل جديد' }}</span>
@@ -31,6 +31,9 @@
                 <button type="button" data-key="F8" wire:click="delete" wire:confirm="هل تريد حذف هذا السجل فعلاً؟" @disabled(! $recordId)>حذف F8</button>
             @endif
             <button type="button" wire:click="newRecord">جديد</button>
+            @if ($printUrl !== null)
+                <button type="button" data-key="F3" onclick="window.open('{{ $printUrl }}', '_blank')" @disabled($printUrl === '')>طباعة F3</button>
+            @endif
             <button type="button" data-key="F4" onclick="document.getElementById('card-search').focus()" style="display: none;">بحث</button>
             <a href="{{ route('home') }}" data-key="Escape">خروج Esc</a>
         </div>

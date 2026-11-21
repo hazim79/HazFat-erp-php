@@ -134,3 +134,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hz-table td.row-no { width: 34px; color: var(--hz-label); }
 .hz-row-del { border: 0; background: transparent; color: var(--hz-label); cursor: pointer; font-size: 15px; }
 .hz-row-del:hover { color: var(--hz-danger); }
+
+/* التقارير */
+.hz-report-summary { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 13px; }
+.hz-report-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hz-report-table tr.total td, .hz-report-table tfoot td { font-weight: 700; border-top: 2px solid var(--hz-line); background: #F4F6F8; }
+.hz-report-table tr.group td { font-weight: 700; }
+.hz-report-table tr.muted td { color: var(--hz-label); }
+.hz-report-table a { color: inherit; text-decoration: underline dotted; }
+.hz-print-only { display: none; }
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #FFFFFF; }
+  .hz-caption, .hz-menubar, .hz-toolbar, .hz-side, .hz-no-print, .hz-filters, .hz-actions { display: none !important; }
+  .hz-print-only { display: inline; }
+  .hz-body, .hz-main { display: block; padding: 0; margin: 0; }
+  .hz-window { box-shadow: none; border: 0; max-width: none; }
+  .hz-window-title { background: #FFFFFF !important; color: #000000 !important; border-bottom: 2px solid #000000; }
+  .hz-group { border: 0; padding: 4px 0; box-shadow: none; }
+  .hz-table th, .hz-table td { padding: 3px 4px; font-size: 11px; }
+  .hz-report-table a { text-decoration: none; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+}

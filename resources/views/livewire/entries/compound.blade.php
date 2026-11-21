@@ -1,4 +1,4 @@
-<x-card-window :title="'ادخال وتعديل '.$kindName" :record-id="$form['serial_no'] ?: null" :message="$message" :warning="$warning" :error="$error">
+<x-card-window :title="'ادخال وتعديل '.$kindName" :record-id="$form['serial_no'] ?: null" :message="$message" :warning="$warning" :error="$error" :print-url="$printUrl">
     <x-accounts-datalist :names="$accountNames" />
     @include('livewire.entries._header')
     <div class="hz-group">
