@@ -43,6 +43,21 @@ Route::middleware(['auth', 'company'])->group(function () {
 
     Route::livewire('/companies', Companies::class)->name('companies');
 
+    // المرحلة 8: نهاية السنة والخدمات والصيانة
+    Route::livewire('/settings/rotate', Settings\Rotate::class)->middleware('perm:settings.rotate')->name('settings.rotate');
+    Route::livewire('/settings/profit-distribution/{id?}', Settings\ProfitDistribution::class)->whereNumber('id')->middleware('perm:settings.profit_distribution')->name('settings.profit_distribution');
+    Route::livewire('/tools/services', \App\Livewire\Tools\Services::class)->middleware('perm:tools.services')->name('tools.services');
+    Route::livewire('/tools/maintenance', \App\Livewire\Tools\Maintenance::class)->middleware('perm:tools.maintenance')->name('tools.maintenance');
+    Route::livewire('/tools/sql', \App\Livewire\Tools\SqlConsole::class)->middleware('perm:tools.sql')->name('tools.sql');
+    Route::livewire('/tools/import', \App\Livewire\Tools\ImportReference::class)->middleware('perm:tools.import')->name('tools.import');
+    Route::post('/switch-year/{year}', function (\App\Models\CompanyYear $year) {
+        $user = auth()->user();
+        abort_unless($user->is_system_admin || $user->companies()->whereKey($year->company_id)->exists(), 403);
+        session(['company_year_id' => $year->id]);
+
+        return redirect()->route('home');
+    })->whereNumber('year')->name('switch_year');
+
     // المرحلة 2: البطاقات
     Route::prefix('cards')->name('cards.')->group(function () {
         Route::livewire('/accounts/{id?}', Cards\AccountCard::class)->middleware('perm:card.account')->name('account');

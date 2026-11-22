@@ -264,3 +264,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .rs-ticket button { min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: #1E7E34; color: #FFF; cursor: pointer; }
 .rs-ticket button.prep { background: #B9770E; }
 .rs-setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px; }
+
+/* ألسنة الشاشات (المرحلة 8) بنمط ألسنة بطاقة المادة */
+.hz-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid #D0D4DA; margin-bottom: 8px; }
+.hz-tabs button { min-height: 32px; padding: 0 14px; border: 1px solid transparent; border-bottom: 0; background: #F0F0F0; cursor: pointer; font: inherit; }
+.hz-tabs button.active { border-color: #D0D4DA; background: #FFFFFF; font-weight: 700; }

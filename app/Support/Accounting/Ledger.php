@@ -220,6 +220,10 @@ final class Ledger
         }
 
         $user = Auth::user();
+        // السنة المغلقة بعد تدوير الميزانية: التعديل لمدير النظام فقط (ثم يعيد التدوير لتحديث أرصدة البداية)
+        if ($user && ! $user->is_system_admin && app()->bound(CurrentCompany::class) && app(CurrentCompany::class)->year->is_closed) {
+            throw new InvalidArgumentException('السنة المالية '.app(CurrentCompany::class)->fiscalYear().' مغلقة بعد تدوير الميزانية، والتعديل فيها لمدير النظام.');
+        }
         if (! $user || $user->is_system_admin) {
             return;
         }

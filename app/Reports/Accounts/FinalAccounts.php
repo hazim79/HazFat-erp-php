@@ -32,6 +32,30 @@ class FinalAccounts extends Report
         return ['to' => ['label' => 'حتى تاريخ'] + $this->period()['to']];
     }
 
+    /**
+     * صافي الربح (أو الخسارة بالسالب) لفترة بالجرد الدوري: الإيرادات − المصروفات + بضاعة آخر المدة − بضاعة أول المدة.
+     * تُحسب من حسابات التشغيل والمتاجرة والأرباح والخسائر فقط.
+     */
+    public static function netProfit(?string $from, string $to): float
+    {
+        $sums = Ledger::sums($from, $to);
+        $pl = Account::where('is_group', false)->whereIn('final_account', [0, 1, 2])->pluck('id');
+        $total = 0.0;
+        foreach ($pl as $id) {
+            $total += $sums[$id] ?? 0;
+        }
+        $yearStart = app()->bound(\App\Support\CurrentCompany::class) ? app(\App\Support\CurrentCompany::class)->year->start_date->toDateString() : null;
+        if (! $from || ($yearStart && $from <= $yearStart)) {
+            $itemsAccount = (int) Setting::get('items_account_id', 0);
+            $opening = $itemsAccount ? (float) Ledger::lines()->where('l.account_id', $itemsAccount)->where('j.kind', 10)->sum('l.amount_local') : 0.0;
+            $opening = $opening ?: (float) Inventory::lines()->where('i.kind', Invoice::OPENING)->where('i.date', '<=', $to)->sum('l.net_value_local');
+        } else {
+            $opening = Inventory::value(date('Y-m-d', strtotime($from.' -1 day')));
+        }
+
+        return round(-$total - $opening + Inventory::value($to), 4);
+    }
+
     public function run(array $f): array
     {
         $to = $f['to'] ?: '9999-12-31';
