@@ -49,6 +49,14 @@ Route::middleware(['auth', 'company'])->group(function () {
     Route::livewire('/tools/services', \App\Livewire\Tools\Services::class)->middleware('perm:tools.services')->name('tools.services');
     Route::livewire('/tools/maintenance', \App\Livewire\Tools\Maintenance::class)->middleware('perm:tools.maintenance')->name('tools.maintenance');
     Route::livewire('/tools/sql', \App\Livewire\Tools\SqlConsole::class)->middleware('perm:tools.sql')->name('tools.sql');
+    Route::livewire('/tools/transfer', \App\Livewire\Tools\Transfer::class)->middleware('perm:tools.transfer')->name('tools.transfer');
+    Route::get('/tools/transfer/download/{file}', function (string $file) {
+        abort_unless(preg_match('/^transfer_HazFatErp_\d{2}_\d{4}_\d{8}_\d{8}_\d{6}\.zip$/', $file), 404);
+        $path = \App\Support\Transfer\BranchTransfer::directory('out').'/'.$file;
+        abort_unless(is_file($path), 404);
+
+        return response()->download($path);
+    })->middleware('perm:tools.transfer')->name('tools.transfer.download');
     Route::livewire('/tools/import', \App\Livewire\Tools\ImportReference::class)->middleware('perm:tools.import')->name('tools.import');
     Route::post('/switch-year/{year}', function (\App\Models\CompanyYear $year) {
         $user = auth()->user();

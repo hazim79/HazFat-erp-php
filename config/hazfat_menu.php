@@ -100,7 +100,7 @@ return [
     ],
     'خدمات' => [
         ['صيانة الملفات', 'tools.maintenance', 'tools.maintenance', null, 8],
-        ['نقل حركة من والى فرع شركة آخر', 'tools.transfer', null, null, 8],
+        ['نقل حركة من والى فرع شركة آخر', 'tools.transfer', 'tools.transfer', null, 8],
         ['خدمات متفرقة', 'tools.services', 'tools.services', null, 8],
         ['تنفيذ أوامر SQL', 'tools.sql', 'tools.sql', null, 8],
         ['الاستيراد من النظام المرجعي', 'tools.import', 'tools.import', null, 8],

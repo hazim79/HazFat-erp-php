@@ -40,7 +40,7 @@ final class YearRotation
     private const MOVEMENT_TABLES = [
         'migrations', 'journals', 'journal_lines', 'invoices', 'invoice_lines', 'invoice_payments', 'held_invoices',
         'papers', 'paper_lines', 'pos_shifts', 'loyalty_transactions', 'restaurant_orders', 'restaurant_order_lines',
-        'salesman_visits', 'shipments', 'item_stock',
+        'salesman_visits', 'shipments', 'item_stock', 'transfer_log', 'transfer_links', 'transfer_exports',
     ];
 
     /** جداول تابعة للمادة: تُستبعد أسطرها مع المادة المستبعدة. */

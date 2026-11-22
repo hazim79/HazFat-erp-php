@@ -5,7 +5,7 @@ namespace App\Support\Import;
 use RuntimeException;
 
 /**
- * قارئ ملفات قواعد SQL Server 2000 (.mdf) مباشرة من صفحاتها، بلا خادم SQL Server.
+ * قارئ ملفات قواعد النظام المرجعي القديم (.mdf بصيغة صفحات 8KB) مباشرة، دون تثبيت محرك قاعدته؛ تُنقل البيانات إلى MySQL.
  * يقرأ جداول النظام (sysobjects وsyscolumns) لمعرفة الجداول وأعمدتها، ثم سجلات صفحات البيانات.
  * يكفي لنقل البطاقات والأرصدة من النظام المرجعي؛ لا يقرأ النصوص الطويلة (text/ntext/image).
  */
@@ -34,7 +34,7 @@ final class MdfReader
         }
         $head = file_get_contents($path, false, null, 0, self::PAGE);
         if (strlen($head) < self::PAGE || filesize($path) % self::PAGE !== 0) {
-            throw new RuntimeException('الملف ليس قاعدة SQL Server (.mdf) صالحة.');
+            throw new RuntimeException('الملف ليس ملف قاعدة (.mdf) صالحاً من النظام المرجعي.');
         }
         $this->path = $path;
         $this->loadSchema();

@@ -181,7 +181,7 @@ class ReferenceImportTest extends TestCase
     public function test_reader_rejects_non_mdf_file(): void
     {
         file_put_contents($this->file, 'not a database');
-        $this->expectExceptionMessage('ليس قاعدة');
+        $this->expectExceptionMessage('ليس ملف قاعدة');
         new MdfReader($this->file);
     }
 }
