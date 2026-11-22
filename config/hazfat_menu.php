@@ -117,4 +117,7 @@ return [
         ['توزيع الأرباح', 'settings.profit_distribution', 'settings.profit_distribution', null, 8],
         ['تدوير الميزانية', 'settings.rotate', 'settings.rotate', null, 8],
     ],
+    'مساعدة' => [
+        ['دليل المستخدم', '*', 'help', 'F1', 9],
+    ],
 ];

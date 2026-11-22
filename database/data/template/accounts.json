@@ -140,6 +140,13 @@
   "final_account": 3
  },
  {
+  "id": 22,
+  "parent_id": 2,
+  "name": "الأرباح المدورة",
+  "is_group": false,
+  "final_account": 3
+ },
+ {
   "id": 23,
   "parent_id": 2,
   "name": "اهتلاكات",

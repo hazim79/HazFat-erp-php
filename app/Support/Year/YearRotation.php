@@ -57,7 +57,7 @@ final class YearRotation
             'end_date' => $year->end_date->toDateString(),
             'price_basis' => 'avg',
             'items_account_id' => Setting::get('items_account_id'),
-            'retained_account_id' => $retained ?? (Account::whereKey(21)->where('is_group', false)->exists() ? 21 : null),
+            'retained_account_id' => $retained ?? collect([22, 21])->first(fn ($id) => Account::whereKey($id)->where('is_group', false)->exists()),
             'exclude_empty_accounts' => false,
             'exclude_empty_items' => false,
             'carry_papers' => true,

@@ -28,6 +28,8 @@ class Companies extends Component
 
     public ?string $message = null;
 
+    public ?int $demoYearId = null;
+
     public function mount(): void
     {
         abort_unless(auth()->user()->is_system_admin, 403, 'هذه الشاشة لمدير النظام.');
@@ -83,6 +85,19 @@ class Companies extends Component
 
         $this->createYear($databases, $company, $this->newYear);
         $this->select($company->id);
+    }
+
+    /** الشركة التجريبية: أول رقم متاح من 50، أو استبدال الموجودة. */
+    public function createDemo(\App\Support\Demo\DemoCompany $demo): void
+    {
+        abort_unless(auth()->user()->is_system_admin, 403);
+        @set_time_limit(0);
+        $existing = Company::where('name', \App\Support\Demo\DemoCompany::NAME)->value('id');
+        $id = $existing ?? collect(range(50, 99))->first(fn ($n) => ! Company::whereKey($n)->exists());
+        $r = $demo->create((int) $id, auth()->id(), null, (bool) $existing);
+        $this->select($r['year']->company_id);
+        $this->demoYearId = $r['year']->id;
+        $this->message = 'أُنشئت الشركة التجريبية ('.$r['year']->db_name.').';
     }
 
     private function createYear(CompanyDatabase $databases, Company $company, int $fiscalYear): void

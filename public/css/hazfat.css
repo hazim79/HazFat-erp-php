@@ -269,3 +269,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hz-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid #D0D4DA; margin-bottom: 8px; }
 .hz-tabs button { min-height: 32px; padding: 0 14px; border: 1px solid transparent; border-bottom: 0; background: #F0F0F0; cursor: pointer; font: inherit; }
 .hz-tabs button.active { border-color: #D0D4DA; background: #FFFFFF; font-weight: 700; }
+
+/* دليل المستخدم */
+.hz-help { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
+.hz-help-toc { position: sticky; top: 8px; max-height: calc(100vh - 40px); overflow-y: auto; font-size: 13px; border-inline-end: 1px solid #D0D4DA; padding-inline-end: 8px; }
+.hz-help-toc ul { list-style: none; margin: 0; padding: 0; }
+.hz-help-toc li { margin: 2px 0; }
+.hz-help-toc li.sub { padding-inline-start: 14px; font-size: 12px; }
+.hz-help-toc a { color: var(--hz-link); text-decoration: none; }
+.hz-help-toc a:hover { text-decoration: underline; }
+.hz-help-body { font-size: 14px; line-height: 1.8; max-width: 900px; }
+.hz-help-body h1 { font-size: 20px; margin: 0 0 8px; }
+.hz-help-body h2 { font-size: 17px; margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #D0D4DA; color: var(--hz-label); }
+.hz-help-body h3 { font-size: 15px; margin: 16px 0 4px; }
+.hz-help-body table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+.hz-help-body th, .hz-help-body td { border: 1px solid #D0D4DA; padding: 4px 8px; text-align: right; }
+.hz-help-body th { background: #F4F6F8; }
+.hz-help-body blockquote { margin: 8px 0; padding: 6px 12px; background: #FFF8E1; border-inline-start: 3px solid #F0B429; }
+.hz-help-body code { direction: ltr; unicode-bidi: isolate; background: #F4F6F8; padding: 0 4px; border-radius: 3px; }
+@media (max-width: 800px) { .hz-help { grid-template-columns: 1fr; } .hz-help-toc { position: static; max-height: none; border: 0; } }

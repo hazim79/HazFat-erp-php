@@ -78,5 +78,7 @@ docker compose exec -u www-data app php artisan hazfat:import-all full_التا�
 | `docker compose down` | الإيقاف (البيانات تبقى) |
 | `docker compose up -d --build` | التشغيل بعد تحديث ملفات النظام |
 | `docker compose exec -u www-data app php artisan hazfat:backup-all` | نسخ احتياطي فوري لكل الشركات |
+| `docker compose exec -u www-data app php artisan hazfat:demo` | إنشاء الشركة التجريبية للتدريب (أو من شاشة الشركات) |
+| `docker compose exec -u www-data app php artisan hazfat:migrate-companies` | تحديث بنية كل قواعد الشركات بعد تحديث النظام |
 
 > لا تستخدم `docker compose down -v`: الخيار `-v` يحذف قاعدة البيانات نهائياً.
