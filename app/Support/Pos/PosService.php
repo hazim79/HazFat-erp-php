@@ -191,6 +191,7 @@ final class PosService
                 'cash_account_id' => $terminal->cash_account_id, 'price_level' => $terminal->price_level,
                 'discount_type' => 0, 'discount_value' => (float) ($options['discount'] ?? 0),
                 'pos_shift_id' => $shift->id, 'loyalty_card_id' => $card?->id, 'notes' => $options['notes'] ?? null,
+                'restaurant_order_id' => $options['restaurant_order_id'] ?? null,
                 '_payments' => $rows,
             ], array_map(fn ($l) => ['item_id' => $l['item_id'], 'unit_no' => $l['unit_no'], 'qty' => $l['qty'], 'price' => $l['price'],
                 'line_discount' => $l['line_discount'] ?? 0], $cart));

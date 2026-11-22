@@ -120,6 +120,30 @@ class PrintController
             'user' => \App\Models\User::find($shift->user_id), 's' => PrintSettings::get(), 'paper' => $terminal?->receipt_paper ?? '80mm']);
     }
 
+    /** تذكرة المطبخ لأسطر مرسلة (lines=1,2,3)، مقسمة حسب القسم. */
+    public function kitchen(Request $request, int $id)
+    {
+        abort_unless($request->user()->hasPermission('restaurant.order') || $request->user()->hasPermission('restaurant.kitchen'), 403);
+        $order = \App\Models\Company\RestaurantOrder::findOrFail($id);
+        $ids = array_filter(array_map('intval', explode(',', (string) $request->query('lines', ''))));
+        $lines = $order->lines()->with('item:id,name')->when($ids, fn ($q) => $q->whereIn('id', $ids))->where('status', '!=', 'void')->get();
+        $station = \App\Models\Company\KitchenStation::find($lines->first()?->station_id);
+
+        return view('print.kitchen', ['order' => $order, 'lines' => $lines, 'station' => $station, 's' => PrintSettings::get(), 'paper' => '80mm',
+            'table' => $order->table_id ? \App\Models\Company\DiningTable::find($order->table_id) : null,
+            'waiter' => \App\Models\User::find($order->waiter_id)]);
+    }
+
+    /** الحساب قبل الدفع. */
+    public function bill(Request $request, int $id)
+    {
+        abort_unless($request->user()->hasPermission('restaurant.order'), 403);
+        $order = \App\Models\Company\RestaurantOrder::findOrFail($id);
+
+        return view('print.bill', ['order' => $order, 'lines' => $order->lines()->with('item:id,name')->where('status', '!=', 'void')->get(),
+            's' => PrintSettings::get(), 'paper' => '80mm', 'table' => $order->table_id ? \App\Models\Company\DiningTable::find($order->table_id) : null]);
+    }
+
     /** لصاقات الباركود: items=رقم:وحدة:عدد,... */
     public function labels(Request $request)
     {
