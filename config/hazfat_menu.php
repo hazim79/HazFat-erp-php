@@ -78,9 +78,14 @@ return [
         ['كشف التصنيع واحتياجاته', 'report.manufacturing', 'reports.show', null, 5, ['key' => 'manufacturing']],
     ],
     'نقاط البيع' => [
-        ['شاشة الكاشير', 'pos.cashier', null, 'Ctrl+F11', 6],
-        ['الورديات', 'pos.shift', null, null, 6],
-        ['تقارير الكاشير', 'pos.reports', null, null, 6],
+        ['شاشة الكاشير', 'pos.cashier', 'pos.cashier', 'Ctrl+F11', 6],
+        ['الورديات', 'pos.shift', 'pos.shifts', null, 6],
+        ['تقرير أداء الكاشير', 'pos.reports', 'reports.show', null, 6, ['key' => 'pos_cashiers']],
+        ['التحصيل حسب وسيلة الدفع', 'pos.reports', 'reports.show', null, 6, ['key' => 'pos_payments']],
+        ['كشف الورديات', 'pos.reports', 'reports.show', null, 6, ['key' => 'pos_shifts']],
+        ['كشف بطاقات الولاء', 'pos.reports', 'reports.show', null, 6, ['key' => 'pos_loyalty']],
+        ['بطاقات الولاء', 'pos.loyalty', 'pos.loyalty', null, 6],
+        ['تعريفات نقاط البيع', 'pos.setup', 'pos.setup', null, 6],
     ],
     'المطاعم' => [
         ['خريطة الطاولات', 'restaurant.tables', null, 'Ctrl+F12', 7],

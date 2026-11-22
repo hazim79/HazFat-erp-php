@@ -40,6 +40,7 @@ final class PriceProposals
     public static function build(array $before): array
     {
         $names = Setting::get('price_names', []);
+        $decimals = (int) (\App\Models\Company\Currency::where('is_local', true)->value('decimals') ?? 0);
         $out = [];
         $items = Item::with(['units', 'prices', 'pricingRules'])->whereIn('id', array_keys($before))->orderBy('id')->get();
 
@@ -62,6 +63,9 @@ final class PriceProposals
                         $proposed = $base === null ? null : ItemPricing::round($base * (float) $unit->factor, (float) $item->rounding);
                     } elseif ($current > 0 && $old['avg'] > 0 && (float) $item->avg_cost > 0) {
                         $proposed = ItemPricing::round($current * (float) $item->avg_cost / $old['avg'], (float) $item->rounding);
+                    }
+                    if ($proposed !== null && (float) $item->rounding <= 0) {
+                        $proposed = round($proposed, $decimals);   // بلا تقريب خاص: إلى خانات العملة المحلية (الدينار بلا كسور)
                     }
                     if ($proposed === null || abs($proposed - $current) < 0.00005) {
                         continue;

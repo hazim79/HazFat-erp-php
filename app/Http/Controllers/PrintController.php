@@ -21,7 +21,7 @@ class PrintController
     private const ENTRY_PERMISSIONS = [
         1 => 'entry.simple', 2 => 'entry.complex', 3 => 'entry.cash_day', 4 => 'entry.pro_day', 5 => 'entry.receipt',
         6 => 'entry.payment', 7 => 'entry.order_receipt', 8 => 'entry.order_payment', 9 => 'entry.order_spend',
-        10 => 'entry.opening', 11 => 'entry.papers', 12 => 'entry.papers.pay',
+        10 => 'entry.opening', 11 => 'entry.papers', 12 => 'entry.papers.pay', 13 => 'pos.shift',
     ];
 
     public function invoice(Request $request, int $id)
@@ -30,7 +30,12 @@ class PrintController
         $user = $request->user();
         abort_unless($user->hasPermission($invoice->type->permissionKey()) || $user->hasPermission('report.invoices'), 403);
 
-        if ($template = $this->templateFor($request, 'invoice', $invoice->invoice_type_id)) {
+        $template = $this->templateFor($request, 'invoice', $invoice->invoice_type_id);
+        // طلب ورق حراري (إيصال الكاشير): لا يُستخدم تصميم أعرض منه
+        if ($template && $request->query('paper') === '80mm' && $template->width_mm > 90) {
+            $template = null;
+        }
+        if ($template) {
             [$values, $rows] = TemplateFields::forInvoice($invoice);
 
             return view('print.designed', compact('template', 'values', 'rows'));
@@ -101,6 +106,18 @@ class PrintController
         $request->query->set('preview', '1');
 
         return view('print.designed', compact('template', 'values', 'rows'));
+    }
+
+    /** تقرير الوردية (X للمفتوحة، Z للمغلقة) على ورق نقطة البيع. */
+    public function shift(Request $request, int $id)
+    {
+        $shift = \App\Models\Company\PosShift::findOrFail($id);
+        $user = $request->user();
+        abort_unless($user->hasPermission('pos.reports') || ($user->hasPermission('pos.shift') && $shift->user_id === $user->id), 403);
+        $terminal = \App\Models\Company\PosTerminal::find($shift->terminal_id);
+
+        return view('print.shift', ['shift' => $shift, 'summary' => \App\Support\Pos\PosService::summary($shift), 'terminal' => $terminal,
+            'user' => \App\Models\User::find($shift->user_id), 's' => PrintSettings::get(), 'paper' => $terminal?->receipt_paper ?? '80mm']);
     }
 
     /** لصاقات الباركود: items=رقم:وحدة:عدد,... */

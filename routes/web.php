@@ -76,6 +76,16 @@ Route::middleware(['auth', 'company'])->group(function () {
         Route::livewire('/auto-compound', Entries\AutoCompound::class)->middleware('perm:entry.auto_complex')->name('auto_compound');
     });
 
+    // المرحلة 6: نقاط البيع
+    Route::prefix('pos')->name('pos.')->group(function () {
+        Route::livewire('/', \App\Livewire\Pos\Cashier::class)->middleware('perm:pos.cashier')->name('cashier');
+        Route::livewire('/shifts', \App\Livewire\Pos\Shifts::class)->middleware('perm:pos.shift')->name('shifts');
+        Route::livewire('/setup', \App\Livewire\Pos\Setup::class)->middleware('perm:pos.setup')->name('setup');
+        Route::livewire('/loyalty/{id?}', \App\Livewire\Pos\LoyaltyCards::class)->middleware('perm:pos.loyalty')->name('loyalty');
+        Route::livewire('/display/{terminal}', \App\Livewire\Pos\CustomerDisplay::class)->whereNumber('terminal')->middleware('perm:pos.cashier')->name('display');
+    });
+    Route::get('/print/shift/{id}', [\App\Http\Controllers\PrintController::class, 'shift'])->whereNumber('id')->name('print.shift');
+
     // المرحلة 5: الطباعة والباركود
     Route::get('/print/invoice/{id}', [\App\Http\Controllers\PrintController::class, 'invoice'])->whereNumber('id')->name('print.invoice');
     Route::get('/print/journal/{id}', [\App\Http\Controllers\PrintController::class, 'journal'])->whereNumber('id')->name('print.journal');

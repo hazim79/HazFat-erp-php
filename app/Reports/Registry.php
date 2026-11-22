@@ -33,6 +33,11 @@ final class Registry
         'shipments' => Stores\Shipments::class,
         'items_tree' => Stores\ItemsTree::class,
         'manufacturing' => Stores\ManufacturingNeeds::class,
+        // نقاط البيع
+        'pos_cashiers' => Pos\Cashiers::class,
+        'pos_payments' => Pos\Payments::class,
+        'pos_shifts' => Pos\Shifts::class,
+        'pos_loyalty' => Pos\Loyalty::class,
         // الملحقات
         'deleted_invoices' => Audit\DeletedInvoices::class,
         'deleted_entries' => Audit\DeletedEntries::class,

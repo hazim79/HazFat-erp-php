@@ -95,6 +95,8 @@ return [
         'pos.discount' => 'الحسم في الكاشير',
         'pos.price_change' => 'تعديل السعر في الكاشير',
         'pos.reports' => 'تقارير الكاشير',
+        'pos.setup' => 'تعريفات نقاط البيع',
+        'pos.loyalty' => 'بطاقات الولاء',
         'restaurant.setup' => 'تعريفات المطعم',
         'restaurant.tables' => 'خريطة الطاولات',
         'restaurant.order' => 'شاشة الطلب',

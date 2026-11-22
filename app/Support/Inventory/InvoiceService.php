@@ -5,6 +5,7 @@ namespace App\Support\Inventory;
 use App\Models\Company\Account;
 use App\Models\Company\Invoice;
 use App\Models\Company\InvoiceLine;
+use App\Models\Company\InvoicePayment;
 use App\Models\Company\InvoiceType;
 use App\Models\Company\Item;
 use App\Models\Company\Journal;
@@ -46,7 +47,18 @@ final class InvoiceService
             $oldItems = $invoice->exists ? InvoiceLine::where('invoice_id', $invoice->id)->pluck('item_id')->all() : [];
 
             $rows = self::prepareLines($kind, $header, $lines);
+            // الدفع المتعدد (الكاشير): [payment_method_id, account_id, amount, credit]
+            $payments = array_values(array_filter($header['_payments'] ?? [], fn ($p) => (float) $p['amount'] > 0));
+            unset($header['_payments']);
+            if ($payments) {
+                $credit = array_sum(array_map(fn ($p) => ! empty($p['credit']) ? (float) $p['amount'] : 0, $payments));
+                $header['pay_type'] = $credit > 0 ? 1 : 0;
+                $header['paid_amount'] = array_sum(array_map(fn ($p) => empty($p['credit']) ? (float) $p['amount'] : 0, $payments));
+            }
             $totals = self::totals($kind, $type, $header, $rows);
+            if ($payments && abs(array_sum(array_column($payments, 'amount')) - $totals['net']) > 0.005) {
+                throw new InvalidArgumentException('مجموع الدفعات لا يساوي صافي الفاتورة.');
+            }
             self::validateHeader($kind, $header, $totals);
 
             $invoice->fill(array_merge($header, $totals));
@@ -76,6 +88,14 @@ final class InvoiceService
                 }
             }
 
+            InvoicePayment::where('invoice_id', $invoice->id)->get()->each->delete();
+            foreach ($payments as $p) {
+                if (empty($p['credit'])) {
+                    InvoicePayment::create(['invoice_id' => $invoice->id, 'payment_method_id' => (int) $p['payment_method_id'],
+                        'account_id' => (int) $p['account_id'], 'amount' => round((float) $p['amount'], 4)]);
+                }
+            }
+
             $from = $oldDate && $oldDate < $invoice->date->toDateString() ? $oldDate : $invoice->date->toDateString();
             if (in_array($kind, Invoice::STOCK_KINDS, true)) {
                 CostEngine::recalc($from, $oldItems);
@@ -95,6 +115,8 @@ final class InvoiceService
             if ($invoice->journal_id && ($journal = Journal::find($invoice->journal_id))) {
                 Ledger::delete($journal);
             }
+            InvoicePayment::where('invoice_id', $invoice->id)->get()->each->delete();
+            \App\Support\Pos\PosService::reverseLoyalty($invoice->id);
             $items = InvoiceLine::where('invoice_id', $invoice->id)->pluck('item_id')->all();
             foreach (InvoiceLine::where('invoice_id', $invoice->id)->get() as $line) {
                 $line->delete();
@@ -426,9 +448,18 @@ final class InvoiceService
                 }
                 $lines[] = ['account_id' => $taxAccount, 'contra_account_id' => $account, 'amount' => -$sign * $tax, 'notes' => 'ضريبة '.$note];
             }
-            // الدفعة: الصندوق ⇄ الحساب (لا حاجة إن كان الحساب هو الصندوق نفسه)
+            // الدفع المتعدد: حساب كل وسيلة ⇄ الحساب (النقد على الصندوق، والبطاقة على المصرف...)
+            $payments = InvoicePayment::where('invoice_id', $invoice->id)->get();
+            foreach ($payments as $p) {
+                if ((int) $p->account_id !== $account) {
+                    $lines = array_merge($lines, $sign > 0
+                        ? Ledger::pair((int) $p->account_id, $account, (float) $p->amount, 'دفعة '.$note)
+                        : Ledger::pair($account, (int) $p->account_id, (float) $p->amount, 'دفعة '.$note));
+                }
+            }
+            // الدفعة الواحدة: الصندوق ⇄ الحساب (لا حاجة إن كان الحساب هو الصندوق نفسه)
             $paid = (float) $invoice->paid_amount;
-            if ($paid > 0 && $invoice->account_id && (int) $invoice->account_id !== (int) $invoice->cash_account_id) {
+            if ($payments->isEmpty() && $paid > 0 && $invoice->account_id && (int) $invoice->account_id !== (int) $invoice->cash_account_id) {
                 $cash = (int) $invoice->cash_account_id;
                 $lines = array_merge($lines, $sign > 0
                     ? Ledger::pair($cash, $account, $paid, 'دفعة '.$note)
