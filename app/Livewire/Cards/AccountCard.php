@@ -10,6 +10,7 @@ use App\Models\Company\Currency;
 use App\Models\Company\InvoiceBook;
 use App\Models\Company\Setting;
 use App\Models\Company\Store;
+use App\Support\Accounting\Ledger;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 
@@ -159,7 +160,7 @@ class AccountCard extends CardComponent
             'books' => InvoiceBook::orderBy('id')->get(['id', 'name']),
             'priceNames' => Setting::get('price_names', []),
             'tagNames' => Setting::get('account_tag_names', []),
-            'balance' => $this->recordId ? Account::whereKey($this->recordId)->value('balance') : null,
+            'balance' => $this->recordId ? Ledger::treeBalance($this->recordId) : null,
         ]);
     }
 }

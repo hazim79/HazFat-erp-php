@@ -149,12 +149,18 @@ abstract class CardComponent extends Component
         }
 
         $this->warning = method_exists($record, 'prefixWarning') ? $record->prefixWarning() : null;
-        $this->message = 'تم الحفظ: '.$record->getKey().' '.($record->name ?? '');
+        $this->message = 'تم الحفظ: '.$this->savedLabel($record);
         $this->newRecord();
         $this->afterSave($record);
     }
 
     protected function afterSave(CompanyModel $record): void {}
+
+    /** وصف السجل في رسائل الحفظ والحذف. */
+    protected function savedLabel(CompanyModel $record): string
+    {
+        return trim($record->getKey().' '.($record->name ?? ''));
+    }
 
     /** الاختيار الفارغ يصل نصاً فارغاً؛ يُحفظ null. */
     protected static function emptyToNull(array $data): array
@@ -183,8 +189,15 @@ abstract class CardComponent extends Component
             return;
         }
 
-        DB::connection('company')->transaction(fn () => $this->destroy($record));
-        $this->message = 'تم الحذف: '.$this->recordId;
+        $label = $this->savedLabel($record);
+        try {
+            DB::connection('company')->transaction(fn () => $this->destroy($record));
+        } catch (\InvalidArgumentException|\RuntimeException $e) {
+            $this->error = $e->getMessage();
+
+            return;
+        }
+        $this->message = 'تم الحذف: '.$label;
         $this->mount();
     }
 

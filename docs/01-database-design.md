@@ -193,7 +193,7 @@ id, invoice_id, line_no, item_id, unit_no, qty, qty2, price, line_discount, valu
 ### القيود
 | الجدول | الحقول | في النظام المرجعي |
 |---|---|---|
-| `journals` | id, kind (قيد بسيط، مركب، يومية صندوق، قبض، دفع، أمر قبض/دفع/صرف، آلي من فاتورة = 20+نوعها، حسم = 15)، date, doc_no, source_type, source_id, cost_center_id, currency_id, rate, cheque_no, created_by... | DAYH |
+| `journals` | id, kind (1 قيد بسيط، 2 سند قيد مركب، 3 يومية صندوق، 4 يومية مركبة، 5 إيصال قبض، 6 إيصال دفع، 7 أمر قبض، 8 أمر دفع، 9 أمر صرف، 10 أرصدة بداية المدة، 11 قيد سندات ديون، 12 تسديد سند دين، 15 حسم، 20+نوع الفاتورة للقيد الآلي)، serial_no (مسلسل لكل نوع)، date, doc_no, account_id و cash_account_id (للإيصالات والأوامر)، amount, person_name (الدافع/المستلم)، cheque_no, source_type, source_id, cost_center_id, currency_id, rate, created_by... | DAYH |
 | `journal_lines` | id, journal_id, line_no, account_id, contra_account_id, **amount** (موجب مدين / سالب دائن، بعملة السطر)، amount_local, currency_id, rate, notes, cost_center_id, is_reconciled | Day |
 
 > قاعدة النظام المرجعي: مبلغ واحد بإشارة (+ مدين / − دائن)، والحساب المقابل في السطر نفسه. نحافظ عليها لأن كل تقارير النظام المرجعي مبنية عليها.
