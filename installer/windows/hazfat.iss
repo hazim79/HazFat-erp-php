@@ -79,6 +79,18 @@ begin
     Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + Script + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
+var
+  SetupFailed: Boolean;
+
+// a silent install (/VERYSILENT) reports a failed setup.ps1 through the exit code
+function GetCustomSetupExitCode: Integer;
+begin
+  if SetupFailed then
+    Result := 1
+  else
+    Result := 0;
+end;
+
 // after the files: the Visual C++ runtime, then setup.ps1 (database, web server, migrations); a failure is shown
 procedure CurStepChanged(CurStep: TSetupStep);
 var
@@ -91,7 +103,10 @@ begin
     WizardForm.StatusLabel.Caption := 'Setting up the database and the web server (a few minutes)...';
     if not Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\scripts\setup.ps1') + '"',
       '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
-      MsgBox('HazFat setup did not finish (code ' + IntToStr(Code) + '). Details: ' + ExpandConstant('{app}\logs\setup.log')
-        + #13#10 + 'Fix the cause and run this installer again: your data is kept.', mbError, MB_OK);
+    begin
+      SetupFailed := True;
+      SuppressibleMsgBox('HazFat setup did not finish (code ' + IntToStr(Code) + '). Details: ' + ExpandConstant('{app}\logs\setup.log')
+        + #13#10 + 'Fix the cause and run this installer again: your data is kept.', mbError, MB_OK, IDOK);
+    end;
   end;
 end;

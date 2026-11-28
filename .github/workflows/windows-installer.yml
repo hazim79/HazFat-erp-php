@@ -51,6 +51,7 @@ jobs:
           Get-ChildItem installer\windows\build\output
 
       - name: Install silently
+        timeout-minutes: 15
         run: |
           $exe = (Get-ChildItem installer\windows\build\output\HazFat-Setup-*.exe).FullName
           $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install.log' -Wait -PassThru
@@ -80,6 +81,7 @@ jobs:
           }
 
       - name: Upgrade over the existing install keeps the data
+        timeout-minutes: 15
         run: |
           $exe = (Get-ChildItem installer\windows\build\output\HazFat-Setup-*.exe).FullName
           $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=upgrade.log' -Wait -PassThru

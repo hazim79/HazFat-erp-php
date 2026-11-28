@@ -29,8 +29,9 @@ function Expand-Single([string]$zip, [string]$target) {
     # extracts a zip whose content sits in one top folder, and moves that folder's content to $target
     $tmp = Join-Path $Out ('x' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     Expand-Archive -Path $zip -DestinationPath $tmp -Force
-    $top = Get-ChildItem $tmp
-    $src = if ($top.Count -eq 1 -and $top[0].PSIsContainer) { $top[0].FullName } else { $tmp }
+    # the single top folder (Apache Lounge zips also carry readme files beside Apache24)
+    $dirs = @(Get-ChildItem $tmp -Directory)
+    $src = if ($dirs.Count -eq 1) { $dirs[0].FullName } else { $tmp }
     New-Item -ItemType Directory -Force -Path $target | Out-Null
     Get-ChildItem $src -Force | Move-Item -Destination $target -Force
     Remove-Item $tmp -Recurse -Force
