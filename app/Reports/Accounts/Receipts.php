@@ -39,6 +39,7 @@ class Receipts extends Report
             ->leftJoin('accounts as c', 'c.id', '=', 'j.cash_account_id')
             ->whereIn('j.kind', $f['kind'] !== '' ? [(int) $f['kind']] : self::KINDS)
             ->whereBetween('j.date', [$from, $to])
+            ->where(fn ($w) => $w->whereNull('j.account_id')->orWhereNotIn('j.account_id', \App\Reports\Ledger::hiddenIds() ?: [0]))
             ->when($f['account'] ?? null, fn ($q, $a) => $q->where(fn ($w) => $w->where('j.account_id', $a)->orWhere('j.cash_account_id', $a)))
             ->orderBy('j.date')->orderBy('j.kind')->orderBy('j.serial_no')
             ->get(['j.id', 'j.kind', 'j.serial_no', 'j.date', 'j.amount', 'j.rate', 'j.person_name', 'j.notes', 'a.name as account', 'c.name as cash']);

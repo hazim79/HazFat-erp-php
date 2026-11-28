@@ -27,7 +27,8 @@ class Menu
             foreach ($items as $entry) {
                 [$label, $permission, $route, $shortcut, $phase] = $entry;
                 $params = $entry[5] ?? [];
-                if ($permission === null ? ! $user->is_system_admin : ! $user->hasPermission($permission)) {
+                // null: مدير النظام فقط، و'*': كل المستخدمين
+                if ($permission !== '*' && ($permission === null ? ! $user->is_system_admin : ! $user->hasPermission($permission))) {
                     continue;
                 }
                 $exists = $route !== null && Route::has($route);
@@ -56,7 +57,7 @@ class Menu
         $index = [];
         foreach ($menus as $items) {
             foreach ($items as $item) {
-                if ($item['permission']) {
+                if ($item['permission'] && $item['permission'] !== '*') {
                     $index[$item['permission']] = $item;
                 }
             }

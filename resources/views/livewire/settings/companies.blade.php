@@ -44,6 +44,17 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="hz-group">
+                <h2>الشركة التجريبية</h2>
+                <p style="margin: 0 0 8px; font-size: 13px;">تُنشأ شركة مستقلة باسم "{{ \App\Support\Demo\DemoCompany::NAME }}" فيها حركة سنة كاملة: زبائن وموردون، ومواد بوحدتين وباركودات، وفواتير ومردودات ومناقلات، وقيود وإيصالات وشيكات، ووردية كاشير وطلبات مطعم. للتجربة والتدريب، ولا تمس بيانات شركاتك.</p>
+                <button type="button" class="hz-btn" wire:click="createDemo" wire:loading.attr="disabled"
+                    wire:confirm="إنشاء الشركة التجريبية (أو استبدالها إن وُجدت)؟">إنشاء الشركة التجريبية</button>
+                <span wire:loading wire:target="createDemo" style="font-size: 13px;">جارٍ الإنشاء، قد يستغرق دقيقة...</span>
+                @if ($demoYearId)
+                    <button type="submit" form="demo-switch" class="hz-btn primary">الانتقال إلى الشركة التجريبية</button>
+                @endif
+            </div>
         </div>
         <div class="hz-actions">
             <button type="submit" data-key="F5" wire:loading.attr="disabled">F5 حفظ</button>
@@ -51,4 +62,7 @@
             <a href="{{ route('home') }}" data-key="Escape">خروج Esc</a>
         </div>
     </form>
+    @if ($demoYearId)
+        <form id="demo-switch" method="POST" action="{{ route('switch_year', ['year' => $demoYearId]) }}">@csrf</form>
+    @endif
 </section>

@@ -20,6 +20,7 @@ use Livewire\Component;
 #[Title('توزيع الأرباح')]
 class ProfitDistribution extends Component
 {
+    #[\Livewire\Attributes\Locked]
     public ?int $journalId = null;
 
     public ?string $from = null;
@@ -164,7 +165,7 @@ class ProfitDistribution extends Component
         }
 
         try {
-            $journal = $this->journalId ? Journal::findOrFail($this->journalId) : new Journal(['kind' => Journal::PROFIT_DISTRIBUTION]);
+            $journal = $this->journalId ? Journal::where('kind', Journal::PROFIT_DISTRIBUTION)->findOrFail($this->journalId) : new Journal(['kind' => Journal::PROFIT_DISTRIBUTION]);
             $journal->fill([
                 'date' => $this->date, 'doc_no' => $this->from.'|'.$this->to, 'currency_id' => Currency::local()->id, 'rate' => 1,
                 'amount' => abs($total), 'notes' => 'توزيع أرباح الفترة من '.$this->from.' إلى '.$this->to,
@@ -187,7 +188,7 @@ class ProfitDistribution extends Component
     public function delete(): void
     {
         abort_unless(auth()->user()->hasPermission('settings.profit_distribution'), 403);
-        if ($this->journalId && ($journal = Journal::find($this->journalId))) {
+        if ($this->journalId && ($journal = Journal::where('kind', Journal::PROFIT_DISTRIBUTION)->find($this->journalId))) {
             try {
                 Ledger::delete($journal);
             } catch (\InvalidArgumentException $e) {

@@ -44,6 +44,9 @@ final class InvoiceService
             }
             Ledger::assertDate($header['date']);
             $oldDate = $invoice->exists ? $invoice->date->toDateString() : null;
+            if ($oldDate) {
+                Ledger::assertDate($oldDate);   // لا تُعدَّل فاتورة من فترة غير مسموحة بنقلها إلى فترة مسموحة
+            }
             $oldItems = $invoice->exists ? InvoiceLine::where('invoice_id', $invoice->id)->pluck('item_id')->all() : [];
 
             $rows = self::prepareLines($kind, $header, $lines);

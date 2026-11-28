@@ -22,7 +22,7 @@ if [ ! -f .env ]; then
   echo "Created docker/.env with random passwords. Keep a copy of it in a safe place."
 fi
 
-mkdir -p backups
+mkdir -p backups import
 docker compose up -d --build
 
 PORT=$(grep '^HAZFAT_PORT=' .env | cut -d= -f2)
@@ -30,3 +30,8 @@ PORT=${PORT:-80}
 echo
 echo "HazFat ERP is running: http://${LAN_IP}$([ "$PORT" != "80" ] && echo ":$PORT")"
 echo "Daily backups folder:  $(pwd)/backups"
+echo "Reference-system import: copy .mdf files to $(pwd)/import"
+echo
+echo "First run: open the address above to create the system administrator and the first company."
+echo "Demo company for training: Settings > Companies > 'Create demo company', or run:"
+echo "  docker compose exec -u www-data app php artisan hazfat:demo"

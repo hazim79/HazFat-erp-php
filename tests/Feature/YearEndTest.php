@@ -36,7 +36,6 @@ class YearEndTest extends TestCase
         Account::create(['id' => 1611, 'parent_id' => 161, 'name' => 'زبون']);
         Account::create(['id' => 1612, 'parent_id' => 161, 'name' => 'زبون بلا حركة']);
         Account::create(['id' => 2611, 'parent_id' => 261, 'name' => 'مورد']);
-        Account::create(['id' => 22, 'parent_id' => 2, 'name' => 'أرباح مدورة']);
         Item::create(['id' => 1, 'name' => 'دفتر', 'item_type_id' => 1]);
         ItemUnit::create(['item_id' => 1, 'unit_no' => 1, 'name' => 'قطعة', 'factor' => 1]);
         Item::create(['id' => 2, 'name' => 'قلم نفد', 'item_type_id' => 1]);

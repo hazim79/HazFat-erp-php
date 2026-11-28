@@ -4,8 +4,10 @@
 !.env.example
 docker/.env
 docker/backups
+docker/import
 node_modules
-docs
+docs/*
+!docs/04-user-guide.md
 tests
 storage/logs/*
 storage/framework/cache/*

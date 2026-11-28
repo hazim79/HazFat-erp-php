@@ -33,7 +33,7 @@ class Balances extends Report
     {
         $to = $f['to'] ?: '9999-12-31';
         $sums = Ledger::sums(null, $to);
-        $ids = $f['account'] ? Ledger::leafIds((int) $f['account']) : Account::where('is_group', false)->pluck('id')->all();
+        $ids = $f['account'] ? Ledger::leafIds((int) $f['account']) : Account::where('is_group', false)->whereNotIn('id', Ledger::hiddenIds() ?: [0])->pluck('id')->all();
         $accounts = Account::whereIn('id', $ids)->orderBy('tree_code')->get(['id', 'name', 'phone', 'credit_limit']);
 
         $rows = [];

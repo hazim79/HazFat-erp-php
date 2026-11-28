@@ -21,6 +21,15 @@
   }
 
   document.addEventListener('keydown', function (e) {
+    // F1: دليل المستخدم في نافذة جديدة
+    if (e.key === 'F1' && !e.ctrlKey && !e.altKey) {
+      const help = document.querySelector('a[data-shortcut="F1"]');
+      if (help) {
+        e.preventDefault();
+        window.open(help.href, 'hazfat-help');
+      }
+      return;
+    }
     if (windowKeys.includes(e.key) && !e.ctrlKey && !e.altKey) {
       // النافذة المنبثقة المفتوحة (مثل نافذة الدفع في الكاشير) لها الأولوية
       const scope = document.querySelector('[aria-modal="true"]') || document;

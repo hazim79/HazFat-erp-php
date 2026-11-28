@@ -118,10 +118,12 @@ class ToolsTest extends TestCase
         Account::create(['id' => 211, 'parent_id' => 2, 'name' => 'رأس مال الشريك ب']);
         Account::create(['id' => 2612, 'parent_id' => 261, 'name' => 'جاري الشريك أ']);
         Account::create(['id' => 2613, 'parent_id' => 261, 'name' => 'جاري الشريك ب']);
-        Account::create(['id' => 22, 'parent_id' => 2, 'name' => 'توزيع الأرباح']);
+        Account::whereKey(22)->update(['name' => 'توزيع الأرباح']);
         Ledger::post(new Journal(['kind' => Journal::SIMPLE, 'date' => '2099-01-02']), Ledger::pair(181, 211, 500000));
 
-        // مبيعات 1000 − (مشتريات 10'000 − بضاعة آخر المدة 10'000) = ربح 1000 (المادة 2 بيعت بلا كلفة)
+        // المادة 2 بيعت قبل شرائها فكلفتها سعر بيعها (كما في UpdateBill) وربحها صفر؛ وبيع دفترين بـ 1500 كلفتهما 1000 = ربح 1000
+        InvoiceService::save(new Invoice, InvoiceType::find(1), ['kind' => 0, 'date' => '2099-02-10', 'account_id' => 1611, 'pay_type' => 1, 'cash_account_id' => 181],
+            [['item_id' => 1, 'qty' => 2, 'price' => 1500]]);
         $net = FinalAccounts::netProfit('2099-01-01', '2099-12-31');
         $this->assertEqualsWithDelta(1000, $net, 0.001);
 

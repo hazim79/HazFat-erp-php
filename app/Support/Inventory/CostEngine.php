@@ -30,6 +30,9 @@ final class CostEngine
     /** @var array<int, array{qty: float, avg: float}> */
     private array $state = [];
 
+    /** @var array<int, float|null> آخر كلفة إدخال بالشراء أو أول المدة لكل مادة (لبيع مادة وسطيها صفر) */
+    private array $lastIn = [];
+
     /**
      * يعيد احتساب الكلفة من تاريخ معين.
      *
@@ -94,12 +97,23 @@ final class CostEngine
             } elseif (in_array($kind, [Invoice::PURCHASE, Invoice::OPENING, Invoice::RECEIPT_NOTE], true)) {
                 $cost = $qty > 0 ? (float) $r->net_value_local / $qty : 0;
                 $s = $this->receive($s, $qty, $cost);
+                if ($kind !== Invoice::RECEIPT_NOTE && $qty > 0) {
+                    $this->lastIn[$item] = $cost;
+                }
             } elseif ($kind === Invoice::PURCHASE_RETURN) {
                 $cost = $qty > 0 ? (float) $r->net_value_local / $qty : $s['avg'];
                 $s = $this->issueAt($s, $qty, $cost);
             } elseif ($kind === Invoice::SALE_RETURN) {
+                // كما في UpdateBill: مردود البيع بالوسطي، فإن كان الوسطي صفراً فبقيمة المردود
+                if ($s['avg'] == 0.0 && $qty > 0) {
+                    $s['avg'] = $cost = (float) $r->net_value_local / $qty;
+                }
                 $s['qty'] += $qty;
             } else {
+                // كما في UpdateBill: بيع مادة وسطيها صفر (بيع قبل تسجيل شرائها) بكلفة آخر شراء أو أول مدة، وإلا بسعر البيع
+                if ($kind === Invoice::SALE && $s['avg'] == 0.0 && $qty > 0) {
+                    $s['avg'] = $cost = $this->lastInCost($item, $fromDate, $order) ?? (float) $r->net_value_local / $qty;
+                }
                 $s['qty'] -= $qty;
             }
 
@@ -170,6 +184,22 @@ final class CostEngine
         }
 
         return ['qty' => $newQty, 'avg' => ($s['qty'] * $s['avg'] + $qty * $cost) / $newQty];
+    }
+
+    /** آخر كلفة شراء أو أول مدة للمادة: مما مرّ في هذه الدورة، وإلا من الحركات قبل تاريخ البدء. */
+    private function lastInCost(int $item, string $fromDate, string $order): ?float
+    {
+        if (! array_key_exists($item, $this->lastIn)) {
+            $last = DB::connection(CompanyDatabase::CONNECTION)->table('invoice_lines as l')
+                ->join('invoices as i', 'i.id', '=', 'l.invoice_id')
+                ->whereIn('i.kind', [Invoice::PURCHASE, Invoice::OPENING])->where('l.item_id', $item)
+                ->where('i.date', '<', $fromDate)->where('l.qty_base', '>', 0)
+                ->orderByDesc('i.date')->orderByRaw($order.' DESC')->orderByDesc('i.id')->orderByDesc('l.line_no')
+                ->first(['l.net_value_local', 'l.qty_base']);
+            $this->lastIn[$item] = $last ? (float) $last->net_value_local / (float) $last->qty_base : null;
+        }
+
+        return $this->lastIn[$item];
     }
 
     /** حالة المادة قبل تاريخ البدء: من آخر حركة سابقة محسوبة. */

@@ -139,6 +139,13 @@ class AccountCard extends CardComponent
             if (! $data['is_group'] && $record->is_group && $record->children()->exists()) {
                 throw new \InvalidArgumentException('لا يتحول حساب له حسابات فرعية إلى حساب فرعي.');
             }
+            $hasMoves = fn () => \App\Models\Company\JournalLine::where('account_id', $record->id)->exists();
+            if ($data['is_group'] && ! $record->is_group && $hasMoves()) {
+                throw new \InvalidArgumentException('لا يتحول حساب عليه حركات إلى حساب رئيسي؛ انقل حركته أولاً بأداة نقل حركة حساب.');
+            }
+            if ((int) $data['currency_id'] !== (int) $record->currency_id && $hasMoves()) {
+                throw new \InvalidArgumentException('لا تتغير عملة حساب عليه حركات.');
+            }
             unset($data['id']);
         }
 

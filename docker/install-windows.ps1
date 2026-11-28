@@ -37,6 +37,7 @@ if (-not (Test-Path '.env')) {
 }
 
 New-Item -ItemType Directory -Force -Path 'backups' | Out-Null
+New-Item -ItemType Directory -Force -Path 'import' | Out-Null
 
 Write-Host "Building and starting HazFat (first time can take several minutes)..."
 docker compose up -d --build
@@ -55,3 +56,8 @@ Write-Host "HazFat ERP is running." -ForegroundColor Green
 Write-Host "On this computer:        http://localhost$(if ($port -ne '80') { ":$port" })"
 Write-Host "On other computers (LAN): $url"
 Write-Host "Daily backups folder:     $PSScriptRoot\backups"
+Write-Host "Reference-system import:  copy .mdf files to $PSScriptRoot\import"
+Write-Host ""
+Write-Host "First run: open the address above to create the system administrator and the first company."
+Write-Host "Demo company for training: Settings > Companies > 'Create demo company', or run:"
+Write-Host "  docker compose exec -u www-data app php artisan hazfat:demo"

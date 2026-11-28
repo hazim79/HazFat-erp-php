@@ -31,7 +31,7 @@ class AccountsTotal extends Report
         [$from, $to] = self::dates($f);
         $before = Ledger::sums(null, date('Y-m-d', strtotime($from.' -1 day')));
         $moves = Ledger::movements($from, $to);
-        $ids = $f['account'] ? Ledger::leafIds((int) $f['account']) : Account::where('is_group', false)->pluck('id')->all();
+        $ids = $f['account'] ? Ledger::leafIds((int) $f['account']) : Account::where('is_group', false)->whereNotIn('id', Ledger::hiddenIds() ?: [0])->pluck('id')->all();
 
         $rows = [];
         $t = ['opening' => 0, 'debit' => 0, 'credit' => 0, 'closing' => 0];

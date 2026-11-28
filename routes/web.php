@@ -33,6 +33,7 @@ Route::post('/logout', function (Request $request) {
 
 Route::middleware(['auth', 'company'])->group(function () {
     Route::livewire('/', Home::class)->name('home');
+    Route::livewire('/help', \App\Livewire\Help::class)->name('help');
 
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::livewire('/general', General::class)->middleware('perm:settings.general')->name('general');

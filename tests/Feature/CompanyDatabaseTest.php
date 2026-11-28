@@ -36,7 +36,7 @@ class CompanyDatabaseTest extends TestCase
 
     public function test_template_loads_chart_of_accounts_currencies_and_designs(): void
     {
-        $this->assertSame(43, Account::count());
+        $this->assertSame(44, Account::count());
         $this->assertSame('الموجودات', Account::find(1)->name);
         $this->assertSame('زبائن', Account::find(161)->name);
         $this->assertSame(16, Account::find(161)->parent_id);

@@ -37,6 +37,7 @@ class Papers extends Report
         $q = DB::connection(CompanyDatabase::CONNECTION)->table('paper_lines as pl')
             ->join('papers as p', 'p.id', '=', 'pl.paper_id')
             ->leftJoin('accounts as a', 'a.id', '=', 'p.account_id')
+            ->whereNotIn('p.account_id', \App\Reports\Ledger::hiddenIds() ?: [0])
             ->when($f['kind'] !== '', fn ($q) => $q->where('p.kind', (int) $f['kind']))
             ->when($f['status'] !== '', fn ($q) => $q->where('pl.status', (int) $f['status']))
             ->when($f['account'], fn ($q) => $q->where('p.account_id', (int) $f['account']))

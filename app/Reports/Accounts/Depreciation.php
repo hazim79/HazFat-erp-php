@@ -29,7 +29,7 @@ class Depreciation extends Report
         $sums = Ledger::sums(null, $f['to'] ?: null);
         $rows = [];
         $t = ['cost' => 0, 'annual' => 0, 'accumulated' => 0, 'book' => 0];
-        foreach (Account::where('depreciation_rate', '>', 0)->orderBy('tree_code')->get() as $a) {
+        foreach (Account::where('depreciation_rate', '>', 0)->whereNotIn('id', \App\Reports\Ledger::hiddenIds() ?: [0])->orderBy('tree_code')->get() as $a) {
             $cost = $sums[$a->id] ?? 0;
             $annual = round($cost * (float) $a->depreciation_rate / 100, 4);
             $accumulated = (float) $a->depreciation_opening + $annual;
