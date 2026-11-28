@@ -99,10 +99,11 @@ return [
         ['أوقات التحضير', 'restaurant.reports', 'reports.show', null, 7, ['key' => 'restaurant_times']],
     ],
     'خدمات' => [
-        ['صيانة الملفات', 'tools.maintenance', null, null, 8],
-        ['نقل حركة من والى فرع شركة آخر', 'tools.transfer', null, null, 8],
-        ['خدمات متفرقة', 'tools.services', null, null, 8],
-        ['تنفيذ أوامر SQL Server', 'tools.sql', null, null, 8],
+        ['صيانة الملفات', 'tools.maintenance', 'tools.maintenance', null, 8],
+        ['نقل حركة من والى فرع شركة آخر', 'tools.transfer', 'tools.transfer', null, 8],
+        ['خدمات متفرقة', 'tools.services', 'tools.services', null, 8],
+        ['تنفيذ أوامر SQL', 'tools.sql', 'tools.sql', null, 8],
+        ['الاستيراد من النظام المرجعي', 'tools.import', 'tools.import', null, 8],
     ],
     'اعدادات البرنامج' => [
         ['تصميم ثوابت عامة', 'settings.general', 'settings.general', null, 1],
@@ -113,7 +114,7 @@ return [
         ['تصميم الصلاحيات الأمنية', 'settings.permissions', 'settings.permissions', null, 1],
         ['ادخال وتعديل اسم الشركة', null, 'companies', null, 1],
         ['النسخ الاحتياطي واسترجاع البيانات', 'settings.backup', 'settings.backup', null, 1],
-        ['توزيع الأرباح', 'settings.profit_distribution', null, null, 8],
-        ['تدوير الميزانية', 'settings.rotate', null, null, 8],
+        ['توزيع الأرباح', 'settings.profit_distribution', 'settings.profit_distribution', null, 8],
+        ['تدوير الميزانية', 'settings.rotate', 'settings.rotate', null, 8],
     ],
 ];

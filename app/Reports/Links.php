@@ -23,6 +23,9 @@ final class Links
         if ($kind === 12) {
             return route('entries.papers_settle');
         }
+        if ($kind === 16) {
+            return route('settings.profit_distribution', ['id' => $journalId]);
+        }
         if ($kind >= 20 && $sourceId && $invoiceTypeId) {
             return self::invoice($invoiceTypeId, $sourceId);
         }

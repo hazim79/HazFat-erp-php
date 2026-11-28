@@ -88,6 +88,7 @@ return [
         'tools.transfer' => 'نقل حركة من فرع لآخر',
         'tools.maintenance' => 'صيانة الملفات',
         'tools.sql' => 'تنفيذ أوامر SQL',
+        'tools.import' => 'الاستيراد من النظام المرجعي',
     ],
     'نقاط البيع والمطاعم' => [
         'pos.cashier' => 'شاشة الكاشير',

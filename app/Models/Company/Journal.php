@@ -31,6 +31,7 @@ class Journal extends CompanyModel
     public const PAPERS_SETTLE = 12;
     public const SHIFT_DIFFERENCE = 13;
     public const DISCOUNT = 15;
+    public const PROFIT_DISTRIBUTION = 16;
     /** القيد الآلي للفاتورة = 20 + نوع الفاتورة (المرحلة 4). */
     public const INVOICE_BASE = 20;
 
@@ -49,6 +50,7 @@ class Journal extends CompanyModel
         self::PAPERS_SETTLE => 'تسديد سند دين',
         self::SHIFT_DIFFERENCE => 'فرق صندوق وردية',
         self::DISCOUNT => 'قيد حسم',
+        self::PROFIT_DISTRIBUTION => 'قيد توزيع الأرباح',
     ];
 
     protected function casts(): array
