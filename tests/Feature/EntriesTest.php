@@ -67,7 +67,7 @@ class EntriesTest extends TestCase
             ->call('save')
             ->assertHasNoErrors()
             ->assertSet('error', null)
-            ->assertSet('message', 'تم الحفظ: قيد بسيط رقم 1');
+            ->assertSet('message', 'تم الحفظ: قيد بسيط رقم 1 — F3 للطباعة');
 
         $this->assertSame(250000.0, $this->balance(1611));
         $this->assertSame(-250000.0, $this->balance(4511));
@@ -79,7 +79,7 @@ class EntriesTest extends TestCase
             ->assertSet('form.debit_account_id', 1611)
             ->set('form.amount', 100000)
             ->call('save')
-            ->assertSet('message', 'تم الحفظ: قيد بسيط رقم 1');
+            ->assertSet('message', 'تم الحفظ: قيد بسيط رقم 1 — F3 للطباعة');
 
         $this->assertSame(100000.0, $this->balance(1611));
         $this->assertSame(2, JournalLine::where('journal_id', $journal->id)->count());
@@ -94,13 +94,13 @@ class EntriesTest extends TestCase
             ->set('lines.0.account_id', 181)->set('lines.0.debit', 1000000)
             ->set('lines.1.account_id', 21)->set('lines.1.credit', 900000)
             ->call('save')
-            ->assertSet('error', 'القيد غير متوازن: الفرق بين المدين والدائن 100\'000.00.');
+            ->assertSet('error', 'القيد غير متوازن: الفرق بين المدين والدائن '.\App\Support\Format::money(100000, 2).'.');
         $this->assertSame(0, Journal::count());
 
         $c->set('lines.2.account_id', 182)->set('lines.2.credit', 100000)
             ->call('save')
             ->assertSet('error', null)
-            ->assertSet('message', 'تم الحفظ: سند قيد مركب رقم 1');
+            ->assertSet('message', 'تم الحفظ: سند قيد مركب رقم 1 — F3 للطباعة');
         $this->assertSame(1000000.0, $this->balance(181));
         $this->assertSame(-900000.0, $this->balance(21));
     }
@@ -169,7 +169,7 @@ class EntriesTest extends TestCase
             ->assertSee('فقط مئة دولار لا غير')
             ->call('save')
             ->assertSet('error', null)
-            ->assertSet('message', 'تم الحفظ: إيصال قبض رقم 1');
+            ->assertSet('message', 'تم الحفظ: إيصال قبض رقم 1 — F3 للطباعة');
 
         $this->assertSame(131000.0, $this->balance(181));
         $this->assertSame(-131000.0, $this->balance(1611));

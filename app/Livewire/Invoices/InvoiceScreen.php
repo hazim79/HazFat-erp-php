@@ -43,6 +43,9 @@ class InvoiceScreen extends CardComponent
     /** @var array<int, string> مفاتيح الأسعار التي وافق عليها المستخدم */
     public array $approvedPrices = [];
 
+    /** آخر فاتورة محفوظة (تطبعها F3 بعد الانتقال لفاتورة جديدة). */
+    public ?int $lastSavedId = null;
+
     /** لقطة الكلفة قبل الحفظ (داخل الطلب نفسه). */
     private array $costSnapshot = [];
 
@@ -338,6 +341,8 @@ class InvoiceScreen extends CardComponent
 
     protected function afterSave(CompanyModel $record): void
     {
+        $this->lastSavedId = $record->getKey();
+        $this->message .= ' — F3 للطباعة';
         $this->proposePrices();
     }
 
@@ -434,6 +439,7 @@ class InvoiceScreen extends CardComponent
             'priceNames' => Setting::get('price_names', []),
             'recipes' => $kind === Invoice::MANUFACTURING ? Recipe::orderBy('id')->get(['id', 'name']) : collect(),
             'totals' => $this->preview($type),
+            'printUrl' => ($id = $this->recordId ?: $this->lastSavedId) ? route('print.invoice', ['id' => $id]) : '',
             'decimals' => (int) ($currency?->decimals ?? 0),
             'accountBalance' => ! $type->hasOption('hide_balances') && $this->form['account_id']
                 ? (float) Account::whereKey((int) $this->form['account_id'])->value('balance') : null,

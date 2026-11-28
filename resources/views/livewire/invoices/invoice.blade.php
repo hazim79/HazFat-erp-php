@@ -5,7 +5,7 @@
     $needsAccount = in_array($kind, Invoice::NEEDS_ACCOUNT, true);
     $isMfg = $kind === Invoice::MANUFACTURING;
 @endphp
-<x-card-window :title="$design->name.' — '.($kinds[$kind] ?? '')" :record-id="$form['serial_no'] ?: null" :message="$message" :warning="$warning" :error="$error">
+<x-card-window :title="$design->name.' — '.($kinds[$kind] ?? '')" :record-id="$form['serial_no'] ?: null" :message="$message" :warning="$warning" :error="$error" :print-url="$printUrl">
     <x-accounts-datalist :names="$accountNames" />
     <datalist id="hz-items">@foreach ($itemNames as $id => $name)<option value="{{ $id }}">{{ $id }} {{ $name }}</option>@endforeach</datalist>
 

@@ -17,6 +17,7 @@ return [
         'card.cost_center' => 'بطاقة مشروع',
         'card.currency' => 'بطاقة عملة',
         'card.area' => 'المناطق والشوارع',
+        'card.visits' => 'زيارات المندوبين (إدخال)',
         'entry.simple' => 'قيود بسيطة',
         'entry.cash_day' => 'قيد يومية صندوق',
         'entry.complex' => 'سند قيد مركب',

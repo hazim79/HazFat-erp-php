@@ -262,7 +262,7 @@ class InvoicesTest extends TestCase
             ->set('form.pay_type', 1)
             ->call('save')
             ->assertSet('error', null)
-            ->assertSet('message', "تم الحفظ: فاتورة بيع رقم 1 — الصافي 3'600");
+            ->assertSet('message', 'تم الحفظ: فاتورة بيع رقم 1 — الصافي '.\App\Support\Format::money(3600).' — F3 للطباعة');
 
         $this->assertSame(3600.0, $this->balance(1611));
         $this->assertSame(-2.0, $this->stock(1));

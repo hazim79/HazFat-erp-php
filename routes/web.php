@@ -3,7 +3,9 @@
 use App\Livewire\Auth\Login;
 use App\Livewire\Cards;
 use App\Livewire\Entries;
+use App\Http\Controllers\ReportExportController;
 use App\Livewire\Invoices;
+use App\Livewire\Reports\ReportScreen;
 use App\Livewire\Auth\Setup;
 use App\Livewire\Home;
 use App\Livewire\Settings;
@@ -54,6 +56,7 @@ Route::middleware(['auth', 'company'])->group(function () {
         Route::livewire('/currencies/{id?}', Cards\CurrencyCard::class)->middleware('perm:card.currency')->name('currency');
         Route::livewire('/areas/{id?}', Cards\AreaCard::class)->middleware('perm:card.area')->name('area');
         Route::livewire('/archive/{id?}', Cards\ContactCard::class)->middleware('perm:report.archive')->name('contact');
+        Route::livewire('/visits/{id?}', Cards\VisitCard::class)->middleware('perm:card.visits')->name('visit');
     });
 
     // المرحلة 3: الحركات المحاسبية
@@ -72,6 +75,19 @@ Route::middleware(['auth', 'company'])->group(function () {
         Route::livewire('/papers-settle', Entries\PapersSettle::class)->middleware('perm:entry.papers.pay')->name('papers_settle');
         Route::livewire('/auto-compound', Entries\AutoCompound::class)->middleware('perm:entry.auto_complex')->name('auto_compound');
     });
+
+    // المرحلة 5: الطباعة والباركود
+    Route::get('/print/invoice/{id}', [\App\Http\Controllers\PrintController::class, 'invoice'])->whereNumber('id')->name('print.invoice');
+    Route::get('/print/journal/{id}', [\App\Http\Controllers\PrintController::class, 'journal'])->whereNumber('id')->name('print.journal');
+    Route::get('/print/template/{id}', [\App\Http\Controllers\PrintController::class, 'previewTemplate'])->whereNumber('id')->name('print.preview_template');
+    Route::livewire('/settings/print-designer/{id?}', Settings\PrintDesigner::class)->middleware('perm:settings.print')->name('settings.print_designer');
+    Route::get('/print/labels', [\App\Http\Controllers\PrintController::class, 'labels'])->name('print.labels');
+    Route::livewire('/settings/print', Settings\PrintDesign::class)->middleware('perm:settings.print')->name('settings.print');
+    Route::livewire('/tools/barcode', \App\Livewire\Tools\BarcodeLabels::class)->middleware('perm:tools.barcode')->name('tools.barcode');
+
+    // المرحلة 5: التقارير (الصلاحية لكل تقرير تُفحص داخل الشاشة)
+    Route::livewire('/reports/{key}', ReportScreen::class)->name('reports.show');
+    Route::get('/reports/{key}/export', ReportExportController::class)->name('reports.export');
 
     // المرحلة 4: الفواتير والتصنيع والشحن (صلاحية كل تصميم تُفحص داخل الشاشة)
     foreach (['transfer' => [7, 'invoice.transfer'], 'manufacturing' => [8, 'manufacturing.run']] as $name => [$kind, $perm]) {
