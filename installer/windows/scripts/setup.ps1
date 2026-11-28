@@ -122,9 +122,12 @@ if ($code -ne 0) { throw "Creating the database user failed ($code)" }
 
 # ---- application (.env, migrations, caches) ----
 Write-Host '== Application'
-$lanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+# the real network card is the one with a default gateway (not a Hyper-V/WSL virtual adapter)
+$lanIp = (Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } |
+    Select-Object -First 1).IPv4Address.IPAddress
+if (-not $lanIp) { $lanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.PrefixOrigin -ne 'WellKnown' } |
-    Select-Object -First 1).IPAddress
+    Select-Object -First 1).IPAddress }
 if (-not $lanIp) { $lanIp = 'localhost' }
 $url = if ($webPort -eq 80) { "http://$lanIp" } else { "http://${lanIp}:$webPort" }
 
