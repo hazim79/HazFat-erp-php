@@ -189,6 +189,8 @@ id, name, invoice_type_id, next_serial.
 ### `invoice_lines` (تقابل Bill)
 id, invoice_id, line_no, item_id, unit_no, qty, qty2, price, line_discount, value, tax, store_id, expiry_date, serial_no, notes, col1, col2, col3, is_bonus,
 **cost_price** (كلفة الوحدة وقت الحركة) و**stock_after** (رصيد المادة بعد الحركة)، ويحسبهما محرك الكلفة. تقابل MatPrice وMatQuantity.
+إضافات التنفيذ: factor و qty_base (الكمية بالوحدة الأساسية)، net_value_local (قيمة البند بعد حصته من حسم الفاتورة ونفقاتها بالعملة المحلية، وهي أساس كلفة الإدخال)، avg_after (الوسطي بعد الحركة)، direction (للتصنيع: 0 مادة داخلة، 1 ناتجة).
+وفي `invoices`: total, discount_amount, tax_amount, net، والنفقات (expense_amount وحساباها المدين والدائن)، و recipe_id/recipe_multiplier لعملية التصنيع.
 
 ### القيود
 | الجدول | الحقول | في النظام المرجعي |

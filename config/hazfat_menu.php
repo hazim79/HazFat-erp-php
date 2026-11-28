@@ -49,8 +49,8 @@ return [
         ['الحسابات الختامية والقوائم المالية', 'report.final_accounts', null, null, 5],
     ],
     'ادخال حركة المواد' => [
-        ['ادخال مناقلات بين المستودعات', 'invoice.transfer', null, null, 4],
-        ['ادخال إيصالات الشحن', 'invoice.shipment', null, null, 4],
+        ['ادخال مناقلات بين المستودعات', 'invoice.transfer', 'invoices.transfer', null, 4],
+        ['ادخال إيصالات الشحن', 'invoice.shipment', 'shipments', null, 4],
     ],
     'تقارير مستودعية' => [
         ['كشف فواتير', 'report.invoices', null, 'F3', 5],
@@ -72,8 +72,8 @@ return [
         ['كشف القيود المحذوفة أو المعدلة', 'report.deleted_entries', null, null, 5],
     ],
     'التصنيع' => [
-        ['ادخال وتعديل نموذج تصنيع', 'manufacturing.recipe', null, null, 4],
-        ['ادخال وتعديل عمليات التصنيع', 'manufacturing.run', null, 'Ctrl+ت', 4],
+        ['ادخال وتعديل نموذج تصنيع', 'manufacturing.recipe', 'manufacturing.recipe', null, 4],
+        ['ادخال وتعديل عمليات التصنيع', 'manufacturing.run', 'invoices.manufacturing', 'Ctrl+ت', 4],
         ['كشف التصنيع واحتياجاته', 'report.manufacturing', null, null, 5],
     ],
     'نقاط البيع' => [
@@ -96,7 +96,7 @@ return [
     ],
     'اعدادات البرنامج' => [
         ['تصميم ثوابت عامة', 'settings.general', 'settings.general', null, 1],
-        ['تصميم اعدادات الفواتير', 'settings.invoice_types', null, null, 4],
+        ['تصميم اعدادات الفواتير', 'settings.invoice_types', 'settings.invoice_types', null, 4],
         ['تصميم طباعة الفواتير', 'settings.print', null, null, 5],
         ['تصميم مصطلحات البرنامج', 'settings.labels', 'settings.labels', null, 2],
         ['تصميم الصلاحيات الأمنية', 'settings.permissions', 'settings.permissions', null, 1],

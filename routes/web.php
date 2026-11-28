@@ -3,8 +3,10 @@
 use App\Livewire\Auth\Login;
 use App\Livewire\Cards;
 use App\Livewire\Entries;
+use App\Livewire\Invoices;
 use App\Livewire\Auth\Setup;
 use App\Livewire\Home;
+use App\Livewire\Settings;
 use App\Livewire\Settings\BackupScreen;
 use App\Livewire\Settings\Companies;
 use App\Livewire\Settings\General;
@@ -70,4 +72,19 @@ Route::middleware(['auth', 'company'])->group(function () {
         Route::livewire('/papers-settle', Entries\PapersSettle::class)->middleware('perm:entry.papers.pay')->name('papers_settle');
         Route::livewire('/auto-compound', Entries\AutoCompound::class)->middleware('perm:entry.auto_complex')->name('auto_compound');
     });
+
+    // المرحلة 4: الفواتير والتصنيع والشحن (صلاحية كل تصميم تُفحص داخل الشاشة)
+    foreach (['transfer' => [7, 'invoice.transfer'], 'manufacturing' => [8, 'manufacturing.run']] as $name => [$kind, $perm]) {
+        Route::get('/invoices/'.$name, function () use ($kind) {
+            $design = \App\Models\Company\InvoiceType::orderBy('menu_order')->get()
+                ->first(fn ($t) => in_array($kind, $t->allowed_kinds ?? [], true));
+            abort_unless($design, 404, 'لا يوجد تصميم فواتير لهذا النوع؛ أضفه من تصميم إعدادات الفواتير.');
+
+            return redirect()->route('invoices.screen', ['type' => $design->id]);
+        })->middleware('perm:'.$perm)->name('invoices.'.$name);
+    }
+    Route::livewire('/invoices/{type}/{id?}', Invoices\InvoiceScreen::class)->whereNumber(['type', 'id'])->name('invoices.screen');
+    Route::livewire('/manufacturing/recipes/{id?}', Cards\RecipeCard::class)->middleware('perm:manufacturing.recipe')->name('manufacturing.recipe');
+    Route::livewire('/shipments/{id?}', Cards\ShipmentCard::class)->middleware('perm:invoice.shipment')->name('shipments');
+    Route::livewire('/settings/invoice-types/{id?}', Settings\InvoiceTypes::class)->middleware('perm:settings.invoice_types')->name('settings.invoice_types');
 });

@@ -18,13 +18,15 @@ class Menu
 
         // تصاميم الفواتير: بند لكل تصميم تحت "ادخال حركة المواد" (كما في النظام المرجعي NN1..NN36)
         $designs = InvoiceType::orderBy('menu_order')->get()->map(fn (InvoiceType $t) => [
-            $t->name, $t->permissionKey(), null, $t->shortcut, 4,
+            $t->name, $t->permissionKey(), 'invoices.screen', $t->shortcut, 4, ['type' => $t->id],
         ])->all();
         $menus['ادخال حركة المواد'] = array_merge($designs, $menus['ادخال حركة المواد']);
 
         $out = [];
         foreach ($menus as $title => $items) {
-            foreach ($items as [$label, $permission, $route, $shortcut, $phase]) {
+            foreach ($items as $entry) {
+                [$label, $permission, $route, $shortcut, $phase] = $entry;
+                $params = $entry[5] ?? [];
                 if ($permission === null ? ! $user->is_system_admin : ! $user->hasPermission($permission)) {
                     continue;
                 }
@@ -32,7 +34,7 @@ class Menu
                 $out[$title][] = [
                     'permission' => $permission,
                     'label' => $label,
-                    'url' => $exists ? route($route) : null,
+                    'url' => $exists ? route($route, $params) : null,
                     'shortcut' => $shortcut,
                     'enabled' => $exists,
                     'phase' => $phase,
