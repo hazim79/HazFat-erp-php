@@ -24,7 +24,7 @@
             <p style="margin: 0 0 6px; font-size: 13px;">يقرأ البرنامج الملف بنفسه وينقل بياناته إلى قاعدة MySQL، فلا يحتاج الخادم إلى أي برنامج آخر.</p>
             <p style="margin: 0 0 8px; font-size: 13px;">
                 أغلق النظام المرجعي في الجهاز القديم، ثم انسخ ملف قاعدته، مثل <span dir="ltr">Ref062026.mdf</span>.
-                الملف حتى 64 ميغابايت يُرفع من هنا. والأكبر منه انسخه إلى مجلد <span dir="ltr">import</span> بجانب ملف التشغيل <span dir="ltr">docker-compose.yml</span> على الخادم، فيظهر في القائمة.
+                الملف حتى 64 ميغابايت يُرفع من هنا. والأكبر منه انسخه إلى المجلد <span dir="ltr">C:\HazFat\import</span> على الخادم، فيظهر في القائمة.
             </p>
             <div class="hz-fields" style="--cols: 2">
                 <label class="hz-field"><span>رفع الملف</span><input type="file" wire:model="upload" accept=".mdf"></label>

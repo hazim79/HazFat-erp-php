@@ -1,0 +1,115 @@
+# Builds HazFat-Setup.exe on Windows, installs it silently on the runner and checks the running system:
+# web pages answer, the first admin and the demo company are created (a database per company), a backup is taken,
+# and a second install over the first (an upgrade) keeps the data. A tag v* publishes the installer as a release.
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP and Composer (build only)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, zip, pdo_mysql, mbstring, fileinfo
+          tools: composer:v2
+
+      - name: Composer packages (no dev)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-scripts
+
+      - name: Version
+        id: v
+        run: |
+          $v = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}'.TrimStart('v') } else { '0.0.${{ github.run_number }}' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Stage PHP, Apache, MariaDB and the app
+        run: installer\windows\build.ps1
+
+      - name: Compile the installer (Inno Setup 6)
+        run: |
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=${{ steps.v.outputs.version }}" installer\windows\hazfat.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem installer\windows\build\output
+
+      - name: Install silently
+        timeout-minutes: 15
+        run: |
+          $exe = (Get-ChildItem installer\windows\build\output\HazFat-Setup-*.exe).FullName
+          $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install.log' -Wait -PassThru
+          Get-Content C:\HazFat\logs\setup.log -Tail 40
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+
+      - name: Check the running system
+        run: |
+          $state = Get-Content C:\HazFat\data\hazfat.json -Raw | ConvertFrom-Json
+          $base = if ($state.web_port -eq 80) { 'http://localhost' } else { "http://localhost:$($state.web_port)" }
+          Get-Service HazFatWeb, HazFatDB | Format-Table Name, Status, StartType
+          $r = Invoke-WebRequest "$base/setup" -UseBasicParsing
+          if ($r.StatusCode -ne 200 -or $r.Content -notmatch 'HazFat') { throw "setup page: $($r.StatusCode)" }
+          # first administrator, then the demo company (creates its own database) and a backup of everything
+          C:\HazFat\php\php.exe C:\HazFat\app\artisan tinker --execute "App\Models\User::create(['name'=>'Admin','username'=>'admin','password'=>'Secret123!','is_system_admin'=>true]);"
+          C:\HazFat\scripts\hazfat.cmd hazfat:demo --company=50
+          if ($LASTEXITCODE -ne 0) { throw 'demo company failed' }
+          C:\HazFat\scripts\hazfat.cmd hazfat:backup-all
+          if ($LASTEXITCODE -ne 0) { throw 'backup failed' }
+          $zips = Get-ChildItem C:\HazFat\backups -Recurse -Filter *.zip
+          if (-not $zips) { throw 'no backup file' }
+          $zips | Format-Table FullName, Length
+          $login = Invoke-WebRequest "$base/login" -UseBasicParsing
+          if ($login.StatusCode -ne 200) { throw "login page: $($login.StatusCode)" }
+          foreach ($asset in @('/css/hazfat.css', '/js/hazfat.js')) {
+            if ((Invoke-WebRequest "$base$asset" -UseBasicParsing).StatusCode -ne 200) { throw "asset $asset" }
+          }
+
+      - name: Upgrade over the existing install keeps the data
+        timeout-minutes: 15
+        run: |
+          $exe = (Get-ChildItem installer\windows\build\output\HazFat-Setup-*.exe).FullName
+          $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=upgrade.log' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "upgrade exit code $($p.ExitCode)" }
+          $count = C:\HazFat\php\php.exe C:\HazFat\app\artisan tinker --execute "echo App\Models\Company::count();"
+          if ("$count".Trim() -notmatch '1$') { throw "companies after upgrade: $count" }
+          $state = Get-Content C:\HazFat\data\hazfat.json -Raw | ConvertFrom-Json
+          $base = if ($state.web_port -eq 80) { 'http://localhost' } else { "http://localhost:$($state.web_port)" }
+          if ((Invoke-WebRequest "$base/login" -UseBasicParsing).StatusCode -ne 200) { throw 'login after upgrade' }
+
+      - name: Logs
+        if: always()
+        run: |
+          foreach ($f in @('C:\HazFat\logs\setup.log', 'C:\HazFat\apache\logs\error.log')) { if (Test-Path $f) { "== $f"; Get-Content $f -Tail 60 } }
+          Get-ChildItem C:\HazFat\app\storage\logs -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 40 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: HazFat-Setup-${{ steps.v.outputs.version }}
+          path: |
+            installer/windows/build/output/*.exe
+            install.log
+            upgrade.log
+          if-no-files-found: warn
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/windows/build/output/*.exe
