@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\DB;
  */
 class InvoiceScreen extends CardComponent
 {
+    #[\Livewire\Attributes\Locked]
     public int $typeId = 1;
 
     public array $lines = [];

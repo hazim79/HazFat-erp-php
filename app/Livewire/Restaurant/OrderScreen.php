@@ -25,6 +25,7 @@ use Livewire\Component;
 #[Title('شاشة الطلب')]
 class OrderScreen extends Component
 {
+    #[\Livewire\Attributes\Locked]
     public int $orderId;
 
     public ?string $category = null;
@@ -180,7 +181,11 @@ class OrderScreen extends Component
     public function finish(): void
     {
         $this->attempt(function () {
-            $invoice = RestaurantService::pay($this->order(), $this->shift(), array_filter(array_map(fn ($v) => (float) ($v ?: 0), $this->payments)));
+            $shift = $this->shift();
+            if (! Auth::user()->hasPermission('pos.cashier') || ! $shift) {
+                throw new InvalidArgumentException('الدفع يحتاج صلاحية الكاشير ووردية مفتوحة لك (من الورديات).');
+            }
+            $invoice = RestaurantService::pay($this->order(), $shift, array_filter(array_map(fn ($v) => (float) ($v ?: 0), $this->payments)));
             $this->dispatch('rs-print', url: route('print.invoice', ['id' => $invoice->id, 'paper' => '80mm']));
             session()->flash('rs-message', 'دُفع الطلب — فاتورة رقم '.$invoice->serial_no.' — '.Format::plain($invoice->net));
             $this->redirectRoute('restaurant.tables', navigate: false);

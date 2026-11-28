@@ -37,6 +37,10 @@ final class Ledger
         return DB::connection(CompanyDatabase::CONNECTION)->transaction(function () use ($journal, $lines) {
             $rows = self::prepare($journal, $lines);
             self::assertDate($journal->date?->toDateString());
+            // تعديل قيد محفوظ: تاريخه الأصلي أيضاً ضمن ما يُسمح للمستخدم (فلا يُنقل قيد من فترة مقفلة إلى فترته)
+            if ($journal->exists && ($original = $journal->getOriginal('date'))) {
+                self::assertDate(substr((string) ($original instanceof \DateTimeInterface ? $original->format('Y-m-d') : $original), 0, 10));
+            }
 
             if ($journal->exists) {
                 self::removeLines($journal);
@@ -232,6 +236,10 @@ final class Ledger
             && (($settings->period_from && $date < $settings->period_from->toDateString())
                 || ($settings->period_to && $date > $settings->period_to->toDateString()))) {
             throw new InvalidArgumentException('التاريخ خارج الفترة المحاسبية المسموحة لك.');
+        }
+        // صلاحية التعديل للخلف: من لا يملكها لا يُدخل ولا يعدّل ولا يحذف حركة بتاريخ سابق لليوم
+        if ($settings && ! $settings->allow_backdate && $date < now()->toDateString()) {
+            throw new InvalidArgumentException('لا تملك صلاحية الإدخال أو التعديل بتاريخ سابق ('.$date.').');
         }
     }
 

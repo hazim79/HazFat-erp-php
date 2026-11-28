@@ -28,8 +28,10 @@ use Livewire\Component;
 #[Title('شاشة الكاشير')]
 class Cashier extends Component
 {
+    #[\Livewire\Attributes\Locked]
     public int $terminalId = 0;
 
+    #[\Livewire\Attributes\Locked]
     public ?int $shiftId = null;
 
     /** @var list<array{item_id:int, name:string, unit_no:int, unit_name:string, qty:float, price:float, line_discount:float}> */
@@ -45,6 +47,8 @@ class Cashier extends Component
 
     public string $cardNo = '';
 
+    /** تُضبط بعد التحقق من رقم البطاقة فقط (applyCard)، فلا يختار المتصفح بطاقة غيره. */
+    #[\Livewire\Attributes\Locked]
     public ?int $cardId = null;
 
     public string $discount = '';
@@ -82,9 +86,11 @@ class Cashier extends Component
         return PosTerminal::findOrFail($this->terminalId);
     }
 
+    /** وردية المستخدم نفسه المفتوحة فقط. */
     private function shift(): PosShift
     {
-        return PosShift::findOrFail($this->shiftId);
+        return PosShift::where('user_id', Auth::id())->whereNull('closed_at')->find($this->shiftId)
+            ?? throw new InvalidArgumentException('الوردية مغلقة أو ليست لك؛ افتح وردية من شاشة الورديات.');
     }
 
     // ─── السلة ───────────────────────────────────────────────
@@ -288,10 +294,12 @@ class Cashier extends Component
     {
         $this->error = $this->message = null;
         $payments = array_filter(array_map(fn ($v) => (float) ($v ?: 0), $this->payments));
+        $user = Auth::user();
         try {
-            $invoice = PosService::checkout($this->terminal(), $this->shift(), $this->cart, $payments, [
+            $invoice = PosService::checkout($this->terminal(), $this->shift(), $this->trustedCart(), $payments, [
                 'return' => $this->returnMode, 'account_id' => $this->customerId !== '' ? (int) $this->customerId : null,
-                'loyalty_card_id' => $this->cardId, 'discount' => (float) ($this->discount ?: 0),
+                'loyalty_card_id' => $this->cardId,
+                'discount' => $user->hasPermission('pos.discount') ? (float) ($this->discount ?: 0) : 0,
             ]);
         } catch (InvalidArgumentException|\RuntimeException $e) {
             $this->error = $e->getMessage();
@@ -306,6 +314,26 @@ class Cashier extends Component
         if ($this->terminal()->auto_print) {
             $this->dispatch('pos-print', url: route('print.invoice', ['id' => $invoice->id, 'paper' => $this->terminal()->receipt_paper]));
         }
+    }
+
+    /**
+     * السلة كما تُحفظ: السلة خاصية في المتصفح يمكن تعديلها، فالسعر يُعاد من بطاقة المادة لمن لا يملك صلاحية تعديل السعر،
+     * ولا حسم على السطر من الكاشير.
+     */
+    private function trustedCart(): array
+    {
+        $canPrice = Auth::user()->hasPermission('pos.price_change');
+        $out = [];
+        foreach ($this->cart as $line) {
+            $item = Item::with(['units', 'prices'])->find((int) ($line['item_id'] ?? 0));
+            if (! $item || ! $item->units->firstWhere('unit_no', (int) ($line['unit_no'] ?? 1))) {
+                throw new InvalidArgumentException('سطر غير صالح في السلة.');
+            }
+            $out[] = ['item_id' => $item->id, 'unit_no' => (int) $line['unit_no'], 'qty' => (float) $line['qty'],
+                'price' => $canPrice ? (float) $line['price'] : $this->priceOf($item, (int) $line['unit_no']), 'line_discount' => 0];
+        }
+
+        return $out;
     }
 
     // ─── التعليق والاسترجاع ─────────────────────────────────────

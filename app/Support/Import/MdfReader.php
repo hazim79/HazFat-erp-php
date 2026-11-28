@@ -192,8 +192,10 @@ final class MdfReader
     private static function parse(string $p, int $off): ?array
     {
         $status = ord($p[$off]);
-        if ((($status >> 1) & 7) !== 0) {
-            return null;   // السجل الأساسي فقط
+        // 0 سجل أساسي، 1 سجل منقول (الصف الذي كبر بعد تعديله فنُقل من مكانه في جداول بلا فهرس عنقودي) وفيه البيانات كاملة؛
+        // 2 مؤشر النقل في المكان القديم (بلا بيانات)، وما بعده سجلات فهارس ونصوص: تُترك
+        if (! in_array(($status >> 1) & 7, [0, 1], true)) {
+            return null;
         }
         $fend = unpack('v', substr($p, $off + 2, 2))[1];
         if ($fend < 4 || $off + $fend + 2 > self::PAGE) {

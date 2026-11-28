@@ -5,6 +5,7 @@ namespace App\Livewire\Cards;
 use App\Models\Company\CompanyModel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -14,7 +15,8 @@ use Livewire\Component;
  */
 abstract class CardComponent extends Component
 {
-    /** رقم السجل المفتوح، أو null لسجل جديد. */
+    /** رقم السجل المفتوح، أو null لسجل جديد. لا يغيّره المتصفح: يُضبط بالتحميل فقط. */
+    #[Locked]
     public ?int $recordId = null;
 
     /** @var array<string, mixed> */
@@ -138,7 +140,8 @@ abstract class CardComponent extends Component
         $data = self::emptyToNull($data);
 
         $model = $this->model();
-        $record = $this->recordId ? $model::findOrFail($this->recordId) : new $model;
+        // ضمن سجلات الشاشة فقط (مثلاً قيود نوعها في شاشة القيود)
+        $record = $this->recordId ? $this->query()->findOrFail($this->recordId) : new $model;
 
         try {
             DB::connection('company')->transaction(fn () => $this->persist($record, $data));
@@ -182,7 +185,7 @@ abstract class CardComponent extends Component
         if (! $this->recordId) {
             return;
         }
-        $record = ($this->model())::findOrFail($this->recordId);
+        $record = $this->query()->findOrFail($this->recordId);
         if (method_exists($record, 'deletionBlocker') && ($reason = $record->deletionBlocker())) {
             $this->error = $reason;
 

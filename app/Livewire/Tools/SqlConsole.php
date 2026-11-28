@@ -52,7 +52,7 @@ class SqlConsole extends Component
 
             return;
         }
-        if (preg_match('/\b(DROP\s+DATABASE|CREATE\s+DATABASE|GRANT|REVOKE|CREATE\s+USER|INTO\s+OUTFILE|LOAD\s+DATA|USE)\b/i', $sql)) {
+        if (preg_match('/\b(DROP\s+DATABASE|CREATE\s+DATABASE|GRANT|REVOKE|CREATE\s+USER|INTO\s+OUTFILE|INTO\s+DUMPFILE|LOAD\s+DATA|USE)\b/i', $sql)) {
             $this->error = 'هذا الأمر غير مسموح من البرنامج.';
 
             return;

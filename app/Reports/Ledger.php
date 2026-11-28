@@ -6,20 +6,50 @@ use App\Models\Company\Account;
 use App\Models\Company\Journal;
 use App\Support\CompanyDatabase;
 use Illuminate\Database\Query\Builder;
+use App\Models\Company\UserSetting;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /** استعلامات مشتركة لتقارير الحسابات. */
 final class Ledger
 {
-    /** أسطر القيود مع رأسها ومصدرها (للروابط). */
+    /** أسطر القيود مع رأسها ومصدرها (للروابط)، دون حسابات درجة سريتها أعلى من درجة المستخدم. */
     public static function lines(): Builder
     {
+        $hidden = self::hiddenIds();
+
         return DB::connection(CompanyDatabase::CONNECTION)->table('journal_lines as l')
             ->join('journals as j', 'j.id', '=', 'l.journal_id')
             ->leftJoin('invoices as inv', function ($join) {
                 $join->on('inv.id', '=', 'j.source_id')->where('j.source_type', '=', 'invoice');
-            });
+            })
+            ->when($hidden, fn ($q) => $q->whereNotIn('l.account_id', $hidden));
+    }
+
+    /**
+     * درجة السرية: الحسابات التي درجتها أعلى من درجة المستخدم لا تظهر في تقاريره (ولا يُقيَّد عليها، كما في محرك القيود).
+     * مدير النظام يرى كل شيء.
+     *
+     * @return int[]
+     */
+    public static function hiddenIds(): array
+    {
+        $user = Auth::user();
+        if (! $user || $user->is_system_admin) {
+            return [];
+        }
+        $level = (int) (UserSetting::find($user->id)?->security_level ?? 16);
+
+        return Account::where('security_level', '>', $level)->pluck('id')->map(fn ($v) => (int) $v)->all();
+    }
+
+    /** يرفض حساباً مخفياً عن المستخدم بدرجة السرية. */
+    public static function assertVisible(int $accountId): void
+    {
+        if (in_array($accountId, self::hiddenIds(), true)) {
+            throw new InvalidArgumentException("لا تملك صلاحية عرض الحساب {$accountId} (درجة السرية).");
+        }
     }
 
     /** الحسابات الفرعية تحت حساب (أو الحساب نفسه إن كان فرعياً). */
@@ -29,11 +59,12 @@ final class Ledger
         if (! $account) {
             throw new InvalidArgumentException("الحساب {$accountId} غير موجود.");
         }
+        self::assertVisible($account->id);
         if (! $account->is_group) {
             return [$account->id];
         }
 
-        return Account::where('is_group', false)->where('tree_code', 'like', $account->tree_code.'.%')->pluck('id')->all();
+        return array_values(array_diff(Account::where('is_group', false)->where('tree_code', 'like', $account->tree_code.'.%')->pluck('id')->all(), self::hiddenIds()));
     }
 
     /** رصيد كل حساب فرعي (مجموع المبالغ المحلية) ضمن شروط التاريخ. @return array<int, float> */
@@ -87,7 +118,7 @@ final class Ledger
     /** الحسابات مع مستوياتها في الشجرة. */
     public static function tree(): \Illuminate\Support\Collection
     {
-        return Account::orderBy('tree_code')->get(['id', 'parent_id', 'name', 'is_group', 'tree_code', 'final_account', 'balance'])
+        return Account::whereNotIn('id', self::hiddenIds() ?: [0])->orderBy('tree_code')->get(['id', 'parent_id', 'name', 'is_group', 'tree_code', 'final_account', 'balance'])
             ->each(fn ($a) => $a->level = substr_count($a->tree_code, '.'));
     }
 
