@@ -38,6 +38,12 @@ final class Registry
         'pos_payments' => Pos\Payments::class,
         'pos_shifts' => Pos\Shifts::class,
         'pos_loyalty' => Pos\Loyalty::class,
+        // المطاعم
+        'restaurant_sales' => Restaurant\Sales::class,
+        'restaurant_items' => Restaurant\Items::class,
+        'restaurant_delivery' => Restaurant\Delivery::class,
+        'restaurant_voids' => Restaurant\Voids::class,
+        'restaurant_times' => Restaurant\Times::class,
         // الملحقات
         'deleted_invoices' => Audit\DeletedInvoices::class,
         'deleted_entries' => Audit\DeletedEntries::class,

@@ -84,6 +84,16 @@ Route::middleware(['auth', 'company'])->group(function () {
         Route::livewire('/loyalty/{id?}', \App\Livewire\Pos\LoyaltyCards::class)->middleware('perm:pos.loyalty')->name('loyalty');
         Route::livewire('/display/{terminal}', \App\Livewire\Pos\CustomerDisplay::class)->whereNumber('terminal')->middleware('perm:pos.cashier')->name('display');
     });
+    // المرحلة 7: المطاعم
+    Route::prefix('restaurant')->name('restaurant.')->group(function () {
+        Route::livewire('/', \App\Livewire\Restaurant\TablesMap::class)->middleware('perm:restaurant.tables')->name('tables');
+        Route::livewire('/order/{id}', \App\Livewire\Restaurant\OrderScreen::class)->whereNumber('id')->middleware('perm:restaurant.order')->name('order');
+        Route::livewire('/kitchen', \App\Livewire\Restaurant\Kitchen::class)->middleware('perm:restaurant.kitchen')->name('kitchen');
+        Route::livewire('/delivery', \App\Livewire\Restaurant\Delivery::class)->middleware('perm:restaurant.delivery')->name('delivery');
+        Route::livewire('/setup', \App\Livewire\Restaurant\Setup::class)->middleware('perm:restaurant.setup')->name('setup');
+    });
+    Route::get('/print/kitchen/{id}', [\App\Http\Controllers\PrintController::class, 'kitchen'])->whereNumber('id')->name('print.kitchen');
+    Route::get('/print/bill/{id}', [\App\Http\Controllers\PrintController::class, 'bill'])->whereNumber('id')->name('print.bill');
     Route::get('/print/shift/{id}', [\App\Http\Controllers\PrintController::class, 'shift'])->whereNumber('id')->name('print.shift');
 
     // المرحلة 5: الطباعة والباركود
