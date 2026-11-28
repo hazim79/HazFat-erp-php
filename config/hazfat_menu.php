@@ -7,15 +7,16 @@
  */
 return [
     'فتح بطاقات' => [
-        ['فتح وتعديل بطاقة حساب', 'card.account', null, 'Ctrl+ح', 2],
-        ['فتح وتعديل بطاقة صنف رئيسي', 'card.category', null, null, 2],
-        ['فتح وتعديل بطاقة مادة', 'card.item', null, 'Ctrl+م', 2],
-        ['توليد بطاقات مواد بشكل جماعي', 'card.item.multi', null, null, 2],
-        ['فتح وتعديل بطاقة تشابه مواد', 'card.similar', null, null, 2],
-        ['فتح وتعديل بطاقة مستودع', 'card.store', null, null, 2],
-        ['فتح وتعديل بطاقة مشروع', 'card.cost_center', null, null, 2],
-        ['فتح بطاقة عملة', 'card.currency', null, null, 2],
-        ['تعريف المناطق والشوارع', 'card.area', null, null, 2],
+        ['فتح وتعديل بطاقة حساب', 'card.account', 'cards.account', 'Ctrl+ح', 2],
+        ['فتح وتعديل بطاقة صنف رئيسي', 'card.category', 'cards.category', null, 2],
+        ['فتح وتعديل بطاقة مادة', 'card.item', 'cards.item', 'Ctrl+م', 2],
+        ['توليد بطاقات مواد بشكل جماعي', 'card.item.multi', 'cards.multi', null, 2],
+        ['أنواع المواد', 'card.item_types', 'cards.item_types', null, 2],
+        ['فتح وتعديل بطاقة تشابه مواد', 'card.similar', 'cards.similar', null, 2],
+        ['فتح وتعديل بطاقة مستودع', 'card.store', 'cards.store', null, 2],
+        ['فتح وتعديل بطاقة مشروع', 'card.cost_center', 'cards.cost_center', null, 2],
+        ['فتح بطاقة عملة', 'card.currency', 'cards.currency', null, 2],
+        ['تعريف المناطق والشوارع', 'card.area', 'cards.area', null, 2],
     ],
     'ادخال الحركات المحاسبية' => [
         ['ادخال وتعديل إيصال قبض', 'entry.receipt', null, null, 3],
@@ -64,7 +65,7 @@ return [
         ['دليل المواد', 'report.items_tree', null, 'Ctrl+و', 5],
     ],
     'الملحقات' => [
-        ['ادخال وتعديل معلومات الأرشيف', 'report.archive', null, null, 2],
+        ['ادخال وتعديل معلومات الأرشيف', 'report.archive', 'cards.contact', null, 2],
         ['تصميم وطباعة الباركود', 'tools.barcode', null, null, 5],
         ['كشف الفواتير المحذوفة أو المعدلة', 'report.deleted_invoices', null, null, 5],
         ['كشف القيود المحذوفة أو المعدلة', 'report.deleted_entries', null, null, 5],
@@ -96,7 +97,7 @@ return [
         ['تصميم ثوابت عامة', 'settings.general', 'settings.general', null, 1],
         ['تصميم اعدادات الفواتير', 'settings.invoice_types', null, null, 4],
         ['تصميم طباعة الفواتير', 'settings.print', null, null, 5],
-        ['تصميم مصطلحات البرنامج', 'settings.labels', null, null, 2],
+        ['تصميم مصطلحات البرنامج', 'settings.labels', 'settings.labels', null, 2],
         ['تصميم الصلاحيات الأمنية', 'settings.permissions', 'settings.permissions', null, 1],
         ['ادخال وتعديل اسم الشركة', null, 'companies', null, 1],
         ['النسخ الاحتياطي واسترجاع البيانات', 'settings.backup', 'settings.backup', null, 1],

@@ -11,6 +11,7 @@ return [
         'card.item' => 'بطاقات المواد',
         'card.item.multi' => 'توليد بطاقات مواد جماعي',
         'card.category' => 'بطاقة مجموعة مواد',
+        'card.item_types' => 'أنواع المواد',
         'card.similar' => 'بطاقة تشابه مواد',
         'card.store' => 'بطاقة مستودع',
         'card.cost_center' => 'بطاقة مشروع',
@@ -67,7 +68,7 @@ return [
         'report.manufacturing' => 'التصنيع واحتياجاته',
         'report.deleted_entries' => 'كشف القيود المحذوفة',
         'report.deleted_invoices' => 'كشف الفواتير المحذوفة',
-        'report.archive' => 'كشف الأرشيف',
+        'report.archive' => 'الأرشيف (إدخال وكشف)',
         'report.visits' => 'زيارات المندوبين',
     ],
     'الإعدادات والأدوات' => [

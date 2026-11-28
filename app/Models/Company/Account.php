@@ -2,10 +2,8 @@
 
 namespace App\Models\Company;
 
+use App\Models\Company\Concerns\HasTreeCode;
 use App\Support\Bak\HasBak;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Auth;
 
 /**
  * دليل الحسابات (CUSTOMER في النظام المرجعي): شجرة واحدة لكل الحسابات.
@@ -13,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class Account extends CompanyModel
 {
-    use HasBak;
+    use HasBak, HasTreeCode;
 
     /** الحساب الختامي (OwnerM). */
     public const FINAL_ACCOUNTS = [
@@ -23,6 +21,9 @@ class Account extends CompanyModel
         3 => 'الميزانية',
         4 => 'حساب عام',
     ];
+
+    /** اللقب (Mr). */
+    public const TITLES = [0 => 'بلا لقب', 1 => 'السيد', 2 => 'السيدة'];
 
     protected function casts(): array
     {
@@ -35,59 +36,14 @@ class Account extends CompanyModel
         ];
     }
 
-    protected static function booted(): void
+    /** الحساب الذي له حسابات فرعية لا يُحذف، وكذلك (من المرحلة 3) الحساب الذي عليه حركات. */
+    public function deletionBlocker(): ?string
     {
-        static::saving(function (Account $account) {
-            if ($account->isDirty(['id', 'parent_id']) || ! $account->tree_code) {
-                $account->tree_code = static::treeCodeFor($account->id, $account->parent_id);
-            }
-            if (Auth::check()) {
-                $account->updated_by = Auth::id();
-                $account->created_by ??= Auth::id();
-            }
-        });
-    }
-
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(self::class, 'parent_id');
-    }
-
-    public function children(): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id')->orderBy('tree_code');
-    }
-
-    /** مقطع لكل مستوى بعشر خانات حتى يكون الترتيب النصي = الترتيب الشجري. */
-    public static function treeCodeFor(int $id, ?int $parentId): string
-    {
-        $segment = str_pad((string) $id, 10, '0', STR_PAD_LEFT);
-        if (! $parentId) {
-            return $segment;
+        if ($this->children()->exists()) {
+            return 'لا يمكن حذف حساب له حسابات فرعية.';
         }
-
-        $parentCode = static::whereKey($parentId)->value('tree_code');
-
-        return $parentCode ? $parentCode.'.'.$segment : $segment;
-    }
-
-    /** يقترح الرقم التالي تحت الحساب الأصلي: تحت 161 يقترح 1611 ثم 1612... */
-    public static function suggestNextId(?int $parentId): int
-    {
-        if (! $parentId) {
-            return ((int) static::whereNull('parent_id')->max('id')) + 1;
-        }
-
-        $last = static::where('parent_id', $parentId)->max('id');
-
-        return $last ? (int) $last + 1 : (int) ($parentId.'1');
-    }
-
-    /** تنبيه (لا يمنع الحفظ) إن لم يبدأ رقم الحساب برقم أصله. */
-    public function prefixWarning(): ?string
-    {
-        if ($this->parent_id && ! str_starts_with((string) $this->id, (string) $this->parent_id)) {
-            return "رقم الحساب {$this->id} لا يبدأ برقم الحساب الأصلي {$this->parent_id}.";
+        if ((float) $this->balance !== 0.0) {
+            return 'لا يمكن حذف حساب رصيده غير صفري.';
         }
 
         return null;
