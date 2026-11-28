@@ -11,7 +11,7 @@
 - `docs/01-database-design.md`: تصميم قاعدة البيانات (المرحلة 0).
 - `docs/02-requirements.md`: متطلبات الشاشات (المرحلة 0).
 - `docs/prototypes/`: النماذج الأولية للشاشات الرئيسية (المرحلة 0).
-- `docs/03-docker-install.md`: التثبيت على Docker والنسخ الاحتياطي والنقل إلى خادم جديد والاستيراد من النظام المرجعي.
+- `docs/03-windows-install.md`: التثبيت على الويندوز بملف واحد، والنسخ الاحتياطي، والتحديث، والنقل إلى خادم جديد، والاستيراد من النظام المرجعي.
 - `docs/05-server-install-guide.md`: دليل تثبيت الخادم خطوة بخطوة، للطباعة.
 - `docs/04-user-guide.md`: دليل المستخدم، ويُفتح أيضاً من داخل النظام بالمفتاح F1 (القائمة: مساعدة ← دليل المستخدم).
 
@@ -22,19 +22,18 @@
 - نقاط البيع والمطاعم: كاشير بورديات ودفع مقسّم وولاء، وطاولات ومطبخ وتوصيل.
 - نهاية السنة: تدوير الميزانية، وتوزيع الأرباح، وصيانة الملفات، ونقل الحركة بين الفروع، والاستيراد من قواعد النظام المرجعي (.mdf).
 
+## التثبيت (للاستخدام الفعلي): ملف واحد بلا Docker
+على الخادم (Windows 10 أو 11 أو Server 2016 فما بعد): نزّل `HazFat-Setup-<الإصدار>.exe` من صفحة **Releases**، وشغّله كمسؤول، ثم «تثبيت». يحمل الملف معه PHP 8.3 وقاعدة البيانات MariaDB 11.4 (المتوافقة مع MySQL) وخادم الويب Apache، ويثبّتها خدمات Windows، ويفتح النظام في المتصفح. بقية الأجهزة تفتح النظام من المتصفح فقط.
+
+التفاصيل في [`docs/03-windows-install.md`](docs/03-windows-install.md)، والنسخة المختصرة للطباعة في [`docs/05-server-install-guide.md`](docs/05-server-install-guide.md).
+
+المثبّت يُبنى ويُجرَّب على Windows حقيقي في GitHub Actions مع كل تغيير (`.github/workflows/windows-installer.yml`)، وملفاته في `installer/windows`.
+
 ## الشركة التجريبية
-للتجربة والتدريب: اعدادات البرنامج ← ادخال وتعديل اسم الشركة ← «إنشاء الشركة التجريبية»، أو:
+للتجربة والتدريب: اعدادات البرنامج ← ادخال وتعديل اسم الشركة ← «إنشاء الشركة التجريبية»، أو على الخادم:
 
-```bash
-php artisan hazfat:demo            # في Docker: docker compose exec -u www-data app php artisan hazfat:demo
-```
-
-## التثبيت على Docker (للاستخدام الفعلي)
-خادم واحد (Windows 10/11 أو Linux) وبقية الأجهزة تفتح النظام من المتصفح. التفاصيل في [`docs/03-docker-install.md`](docs/03-docker-install.md):
-
-```powershell
-cd docker
-powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
+```bat
+C:\HazFat\scripts\hazfat.cmd hazfat:demo
 ```
 
 ## التشغيل للتطوير

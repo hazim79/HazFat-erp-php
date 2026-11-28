@@ -1,0 +1,36 @@
+# The automated tests (PHPUnit) on MariaDB, on every change.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, zip, pdo_mysql, mbstring
+          tools: composer:v2
+      - run: sudo apt-get update -q && sudo apt-get install -yq mariadb-client
+      - run: composer install --no-interaction --prefer-dist
+      - name: Environment
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_USERNAME=.*/DB_USERNAME=root/; s/^DB_PASSWORD=.*/DB_PASSWORD=root/; s/^DB_HOST=.*/DB_HOST=127.0.0.1/' .env
+          php artisan key:generate
+          mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE HazFatErp_main CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE HazFatErp_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+      - run: php artisan test

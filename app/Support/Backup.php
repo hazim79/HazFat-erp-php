@@ -173,6 +173,14 @@ class Backup
         chmod($defaults, 0600);
 
         try {
+            $bin = rtrim((string) config('hazfat.mysql_bin'), '/\\');
+            if ($bin !== '') {
+                // MariaDB الحديثة على الويندوز تسمي الأداتين mariadb-dump و mariadb
+                $ext = PHP_OS_FAMILY === 'Windows' ? '.exe' : '';
+                $names = [$command[0], ['mysqldump' => 'mariadb-dump', 'mysql' => 'mariadb'][$command[0]] ?? $command[0]];
+                $found = array_values(array_filter($names, fn ($n) => is_file($bin.DIRECTORY_SEPARATOR.$n.$ext)));
+                $command[0] = $bin.DIRECTORY_SEPARATOR.($found[0] ?? $command[0]).$ext;
+            }
             array_splice($command, 1, 0, ['--defaults-extra-file='.$defaults]);
             $process = new Process($command, null, null, $stdinFile ? fopen($stdinFile, 'r') : null, 600);
             $process->run();
