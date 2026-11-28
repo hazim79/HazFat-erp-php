@@ -95,3 +95,5 @@ $versions = "PHP $($php.version)`r`nApache $(Split-Path $apacheUrl -Leaf)`r`nMar
 [System.IO.File]::WriteAllText((Join-Path $stage 'COMPONENTS.txt'), $versions)
 Write-Host $versions
 Write-Host "Stage ready: $stage"
+# robocopy leaves exit code 1 on success: end cleanly
+exit 0
