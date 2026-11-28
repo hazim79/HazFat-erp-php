@@ -6,7 +6,9 @@ use App\Models\Company\Account;
 use App\Models\Company\Currency;
 use App\Models\Company\InvoiceBook;
 use App\Models\Company\InvoiceType;
+use App\Models\Company\PaymentMethod;
 use App\Models\Company\Permission;
+use App\Models\Company\PosTerminal;
 use App\Models\Company\Setting;
 use App\Models\Company\Store;
 use App\Models\CompanyYear;
@@ -25,6 +27,7 @@ class CompanyTemplateSeeder
         InvoiceBook::create(['id' => 1, 'name' => 'الدفتر العام']);
         $this->invoiceTypes();
         $this->settings($year);
+        $this->pointOfSale();
         Permission::syncFromConfig();
     }
 
@@ -81,6 +84,13 @@ class CompanyTemplateSeeder
                 'allowed_kinds' => $kinds, 'default_kind' => $default,
             ]);
         }
+    }
+
+    /** نقطة البيع الأولى (الصندوق 181) ووسيلة البطاقة على المصرف 182. */
+    private function pointOfSale(): void
+    {
+        PaymentMethod::whereKey(2)->whereNull('account_id')->update(['account_id' => 182]);
+        PosTerminal::firstOrCreate(['id' => 1], ['name' => 'الكاشير 1', 'cash_account_id' => 181, 'favorites' => []]);
     }
 
     private function settings(CompanyYear $year): void

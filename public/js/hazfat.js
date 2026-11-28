@@ -2,7 +2,7 @@
 // - داخل أي نافذة: الضغط على F5/F3/F8/PgUp/PgDn/Esc ينقر الزر الذي يحمل data-key بنفس الاسم.
 // - من أي مكان: Ctrl+حرف يفتح الشاشة المربوطة بالبند الذي يحمل data-shortcut بنفس الاختصار.
 (function () {
-  const windowKeys = ['F2', 'F3', 'F4', 'F5', 'F8', 'F9', 'PageUp', 'PageDown', 'Escape'];
+  const windowKeys = ['F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'PageUp', 'PageDown', 'Escape'];
 
   // الحرف العربي على كل مفتاح (لوحة Windows العربية 101)، حتى يعمل Ctrl+ح مهما كانت لغة الكتابة
   const arabicByCode = {
@@ -22,7 +22,9 @@
 
   document.addEventListener('keydown', function (e) {
     if (windowKeys.includes(e.key) && !e.ctrlKey && !e.altKey) {
-      const button = document.querySelector('[data-key="' + e.key + '"]:not([disabled])');
+      // النافذة المنبثقة المفتوحة (مثل نافذة الدفع في الكاشير) لها الأولوية
+      const scope = document.querySelector('[aria-modal="true"]') || document;
+      const button = scope.querySelector('[data-key="' + e.key + '"]:not([disabled])');
       if (button) {
         e.preventDefault();
         // يُخرج المؤشر من الحقل أولاً: Livewire لا يحدّث الحقل الذي فيه المؤشر،
